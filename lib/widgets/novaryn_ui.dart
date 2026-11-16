@@ -22,6 +22,8 @@ _NvBrand _nvBrand() {
     case 'intellixsoft':
       // Logo-faithful split: navy "Intelli" + cyan "X"; tagline matches the mark.
       return const _NvBrand('Intelli', 'X', 'MOBILE  •  EMI  •  LOCKER');
+    case 'smartlockerbd':
+      return const _NvBrand('Smart', 'Locker BD', 'SECURE  YOUR  EMI');
     default:
       return const _NvBrand('Novaryn', 'Lock', 'LOCK  •  PROTECT  •  CONTROL',
           markAsset: 'assets/novaryn_mark.png');

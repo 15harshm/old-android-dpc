@@ -187,5 +187,14 @@
     "socketBase": "https://socket.intellixsoft.in",
     "appDescription": "IntelliX - Required for monitoring app usage and device control",
     "accessibilityDescription": "IntelliX - Required for monitoring app usage and device control"
+  },
+  {
+    "id": "smartlockerbd",
+    "appName": "Smart Locker BD",
+    "domain": "smartlockerbd.com",
+    "apiBase": "https://smartlockerbd.com/api2",
+    "socketBase": "https://socket.smartlockerbd.com",
+    "appDescription": "Smart Locker BD - Required for monitoring app usage and device control",
+    "accessibilityDescription": "Smart Locker BD - Required for monitoring app usage and device control"
   }
 ]

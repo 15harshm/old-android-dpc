@@ -29,7 +29,8 @@ class AppConfig {
   static bool get isNovaryn =>
       currentFlavor == 'novarynlock' ||
       currentFlavor == 'jssdemo' ||
-      currentFlavor == 'intellixsoft';
+      currentFlavor == 'intellixsoft' ||
+      currentFlavor == 'smartlockerbd';
 
   /// Whether to notify the server of enrollment updates (was the eplocker check).
   static bool get notifyEnrollUpdate => _entry?.notifyEnrollUpdate ?? false;

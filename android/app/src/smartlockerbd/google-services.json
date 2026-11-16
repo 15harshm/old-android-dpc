@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1037962376137",
+    "project_id": "smart-locker-emi",
+    "storage_bucket": "smart-locker-emi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1037962376137:android:70186308b4bc4a95212e18",
+        "android_client_info": {
+          "package_name": "com.renew.jss"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfpFLz27xTcr5isg1rDdXUSmIHlpqy5cE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -329,4 +329,18 @@ const Map<String, FlavorEntry> kFlavorRegistry = <String, FlavorEntry>{
     paymentEnable: false,
     notifyEnrollUpdate: false,
   ),
+  'smartlockerbd': FlavorEntry(
+    id: 'smartlockerbd',
+    appName: 'Smart Locker BD',
+    domain: 'smartlockerbd.com',
+    apiBase: 'https://smartlockerbd.com/api2',
+    socketBase: 'https://socket.smartlockerbd.com',
+    appDescription: 'Smart Locker BD - Required for monitoring app usage and device control',
+    accessibilityDescription: 'Smart Locker BD - Required for monitoring app usage and device control',
+    currency: '৳',
+    term: 'EMI',
+    usesFastEmiUi: true,
+    paymentEnable: false,
+    notifyEnrollUpdate: false,
+  ),
 };

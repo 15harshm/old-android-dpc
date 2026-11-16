@@ -156,6 +156,7 @@ object OverlayLockManager {
             bindViews(kioskView)
             setupOtpInputs(context)
             setupPinUnlock(context)
+            setupOptionalControls(context, kioskView)
             setupRefreshButton(context, container)
 
             // Block the hardware BACK key (HOME can't be intercepted from an overlay, but
@@ -544,8 +545,45 @@ object OverlayLockManager {
         return "%06d".format(num % 1_000_000)
     }
 
+    /**
+     * OPTIONAL lock-screen controls for flavors whose kiosk_layout.xml includes a
+     * bottom action bar (currently smartlockerbd). All lookups are null-safe, so
+     * flavors without these views are completely unaffected.
+     *
+     *  • lock_toggle_button → reveal the offline-unlock-code (PIN) card, which the
+     *    smartlockerbd layout keeps hidden until the customer taps the Lock icon.
+     *  • sync_token_button  → same server sync as the floating refresh button.
+     *  • wifi_button        → informational (the lock overlay sits above everything,
+     *    so it can't hand the customer a usable Wi-Fi panel).
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupOptionalControls(context: Context, root: View) {
+        try {
+            val pinCard = root.findViewById<View?>(R.id.pin_unlock_card)
+            root.findViewById<View?>(R.id.lock_toggle_button)?.setOnClickListener {
+                pinCard?.visibility = View.VISIBLE
+                pinBoxes?.firstOrNull()?.let { box ->
+                    box.requestFocus()
+                    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.showSoftInput(box, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+            root.findViewById<View?>(R.id.sync_token_button)?.setOnClickListener {
+                triggerFcmTokenRefresh(context)
+            }
+            root.findViewById<View?>(R.id.wifi_button)?.setOnClickListener {
+                Toast.makeText(context, "Please connect to Wi-Fi to sync", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to setup optional controls: ${e.message}")
+        }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun setupRefreshButton(context: Context, root: FrameLayout) {
+        // Flavors with a dedicated Sync Token control in their bottom bar don't need
+        // the floating top-right sync button injected on top of their design.
+        if (root.findViewById<View?>(R.id.sync_token_button) != null) return
         try {
             val buttonContainer = FrameLayout(context).apply {
                 layoutParams = FrameLayout.LayoutParams(

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Stable view IDs referenced from shared Kotlin (KioskActivity / OverlayLockManager)
+    for OPTIONAL lock-screen controls. Declaring them here means R.id.* resolves for
+    EVERY flavor even though only some flavors' kiosk_layout.xml actually contain these
+    views — the shared code wires them null-safely (findViewById returns null when the
+    active flavor's layout omits them), so other flavors are unaffected.
+
+    Introduced for the smartlockerbd flavor's custom kiosk (bottom action bar:
+    Wi-Fi | Sync Token | Lock, with the offline-unlock-code PIN card hidden until the
+    Lock icon is tapped).
+-->
+<resources>
+    <item name="lock_toggle_button" type="id" />
+    <item name="sync_token_button" type="id" />
+    <item name="wifi_button" type="id" />
+    <item name="pin_unlock_card" type="id" />
+</resources>

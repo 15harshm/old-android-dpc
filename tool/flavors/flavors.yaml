@@ -183,3 +183,15 @@ flavors:
     usesFastEmiUi: true
     appDescription: "IntelliX - Required for monitoring app usage and device control"
     accessibilityDescription: "IntelliX - Required for monitoring app usage and device control"
+
+  # Smart Locker BD — Bangladesh client (id 'smartlockerbd', domain smartlockerbd.com).
+  # Novaryn-themed app screens (gated via AppConfig.isNovaryn) + a CUSTOM dark kiosk lock
+  # screen (bottom bar Wi-Fi | Sync Token | Lock, offline-code PIN hidden until Lock tap).
+  # ৳ currency. On aaPanel grp3 (103.160.144.102).
+  - id: smartlockerbd
+    appName: "Smart Locker BD"
+    domain: "smartlockerbd.com"
+    currency: "৳"
+    usesFastEmiUi: true
+    appDescription: "Smart Locker BD - Required for monitoring app usage and device control"
+    accessibilityDescription: "Smart Locker BD - Required for monitoring app usage and device control"

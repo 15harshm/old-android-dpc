@@ -104,6 +104,7 @@ class KioskActivity : ComponentActivity() {
         
         setupOtpInputs()
         setupPinUnlock()
+        setupOptionalControls()
         setupRefreshButton()
         
         // 🎯 FIX: Suppress enter transition animation to prevent black/white flash
@@ -614,6 +615,9 @@ class KioskActivity : ComponentActivity() {
      * Injects a small circular sync button in the top-right corner of the layout.
      */
     private fun setupRefreshButton() {
+        // Flavors with a dedicated Sync Token control in their bottom bar don't need
+        // the floating top-right sync button injected on top of their design.
+        if (findViewById<View?>(R.id.sync_token_button) != null) return
         try {
             val rootLayout = findViewById<FrameLayout>(android.R.id.content)
             if (rootLayout == null) {
@@ -672,6 +676,36 @@ class KioskActivity : ComponentActivity() {
             Log.d(TAG, "✅ Sync button programmatically added to Kiosk screen")
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to setup refresh button: ${e.message}", e)
+        }
+    }
+
+    /**
+     * OPTIONAL lock-screen controls for flavors whose kiosk_layout.xml includes a
+     * bottom action bar (currently smartlockerbd). Null-safe: flavors without these
+     * views are unaffected.
+     *  • lock_toggle_button → reveal the offline-unlock-code (PIN) card (hidden by default).
+     *  • sync_token_button  → same sync as the floating refresh button.
+     *  • wifi_button        → informational toast.
+     */
+    private fun setupOptionalControls() {
+        try {
+            val pinCard = findViewById<View?>(R.id.pin_unlock_card)
+            findViewById<View?>(R.id.lock_toggle_button)?.setOnClickListener {
+                pinCard?.visibility = View.VISIBLE
+                pinBoxes.firstOrNull()?.let { box ->
+                    box.requestFocus()
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.showSoftInput(box, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+            findViewById<View?>(R.id.sync_token_button)?.setOnClickListener {
+                triggerFcmTokenRefresh()
+            }
+            findViewById<View?>(R.id.wifi_button)?.setOnClickListener {
+                Toast.makeText(this, "Please connect to Wi-Fi to sync", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to setup optional controls: ${e.message}")
         }
     }
 
