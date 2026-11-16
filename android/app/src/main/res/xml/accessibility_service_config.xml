@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     🛡️ DPC ACCESSIBILITY SERVICE CONFIG
-    IMPORTANT: packageNames lists ONLY the packages we actually need to monitor.
-    DO NOT use "@null" (all apps) — that causes banking/UPI/social apps to detect
-    this service and show "Accessibility settings enabled" warnings to the customer.
-    Only list Settings, Launcher, Play Store, and System UI — the apps we block.
+
+    ANTI-RESTRICTION (banking/payment apps — Paytm, YONO, PhonePe, …):
+    Bank fraud SDKs enumerate ALL enabled accessibility services; a packageNames
+    allowlist does NOT hide this service from them (that enumeration ignores
+    packageNames). The real detection lever is the service's CAPABILITY FLAGS.
+    We therefore request the minimum: `flagDefault` only — specifically we DROPPED
+    `flagRetrieveInteractiveWindows`, the one capability that lets a service observe
+    OTHER apps' windows/overlays (a signal those SDKs weight heavily). We never call
+    getWindows()/getRootInActiveWindow() — all blocking runs off AccessibilityEvent
+    .getSource() and its children — so the flag was unused and safe to drop. This
+    matches a competitor EMI-locker DPC that passes Paytm/YONO with an equivalent
+    settings-blocking accessibility service. Verified by reverse-engineering, 2026-11.
+
+    packageNames is kept (reduces event volume to just the screens we block); it has
+    no effect on banking-app detection either way.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+    android:accessibilityFlags="flagDefault"
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_service_description"
     android:notificationTimeout="0"
