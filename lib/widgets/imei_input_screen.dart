@@ -139,9 +139,10 @@ class ImeiInputScreen extends StatelessWidget {
                   bottomRight: Radius.circular(30),
                 ),
                 child: SafeArea(
+                  top: false,
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 48),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -170,9 +171,9 @@ class ImeiInputScreen extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: Transform.translate(
-                offset: const Offset(0, -28),
+                offset: const Offset(0, 0),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                   child: NvCard(
                     padding: const EdgeInsets.all(22),
                     child: Column(

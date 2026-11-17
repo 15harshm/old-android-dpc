@@ -466,6 +466,7 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
                       bottomRight: Radius.circular(30),
                     ),
                     child: SafeArea(
+                      top: false,
                       bottom: false,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

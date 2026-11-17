@@ -842,9 +842,10 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                       bottomRight: Radius.circular(30),
                     ),
                     child: SafeArea(
+                      top: false,
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 54),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -895,12 +896,14 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                   ),
                 ),
 
-                // Overlapping status card
+                // Status card (sits just below the hero — no overlap, which the
+                // sliver paint order would otherwise draw BEHIND the hero, clipping
+                // the badge under the header's rounded bottom edge).
                 SliverToBoxAdapter(
                   child: Transform.translate(
-                    offset: const Offset(0, -34),
+                    offset: const Offset(0, 0),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                       child: NvCard(
                         padding: const EdgeInsets.all(18),
                         child: Row(
@@ -964,9 +967,9 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                 // Account details (consolidated card)
                 SliverToBoxAdapter(
                   child: Transform.translate(
-                    offset: const Offset(0, -18),
+                    offset: const Offset(0, 0),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

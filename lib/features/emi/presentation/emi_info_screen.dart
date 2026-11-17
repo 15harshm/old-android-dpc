@@ -723,6 +723,7 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
         bottomRight: Radius.circular(30),
       ),
       child: SafeArea(
+        top: false,
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 20, 26),

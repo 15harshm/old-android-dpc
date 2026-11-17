@@ -112,23 +112,40 @@ class NvHeroBackground extends StatelessWidget {
   final Gradient gradient;
   final double intensity;
 
+  /// Pad the content down by the physical top cutout/status-bar inset so the
+  /// header never slides under the notch. Uses MediaQuery.viewPadding (not
+  /// padding) so it stays correct even when the app runs fullscreen/immersive
+  /// and SafeArea would resolve the top inset to 0. The gradient still fills the
+  /// whole hero (inset included), so the banner bleeds edge-to-edge under the
+  /// notch while the content clears it. Defaults on for every hero header; the
+  /// call sites' SafeArea uses top:false so this is the single source of inset.
+  final bool topInset;
+
   const NvHeroBackground({
     super.key,
     required this.child,
     this.borderRadius,
     this.gradient = NV.headerGradient,
     this.intensity = 1,
+    this.topInset = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final Widget body = topInset
+        ? Padding(
+            padding:
+                EdgeInsets.only(top: MediaQuery.of(context).viewPadding.top),
+            child: child,
+          )
+        : child;
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.zero,
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: gradient),
         child: CustomPaint(
           painter: NvStreaksPainter(intensity: intensity),
-          child: child,
+          child: body,
         ),
       ),
     );
