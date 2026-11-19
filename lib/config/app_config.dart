@@ -32,6 +32,13 @@ class AppConfig {
       currentFlavor == 'intellixsoft' ||
       currentFlavor == 'smartlockerbd';
 
+  /// Prime Locker flavor gate. The renewjss client ("Prime Locker Pro") gets a
+  /// distinct luxury dark-navy + gold theme and a custom kiosk lock screen
+  /// matched to their reference. Scoped to this one flavor only — checked FIRST
+  /// at every UI branch (renewjss also sets usesFastEmiUi) so it intercepts
+  /// before the FastEmi path. No other client is affected.
+  static bool get isPrimeLocker => currentFlavor == 'renewjss';
+
   /// Whether to notify the server of enrollment updates (was the eplocker check).
   static bool get notifyEnrollUpdate => _entry?.notifyEnrollUpdate ?? false;
 

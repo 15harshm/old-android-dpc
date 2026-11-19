@@ -8,7 +8,9 @@ import '../../../utils/network_helper.dart';
 import '../../../config/app_config.dart';
 import '../../../config/fastemi_theme.dart';
 import '../../../config/novaryn_theme.dart';
+import '../../../config/prime_theme.dart';
 import '../../../widgets/novaryn_ui.dart';
+import '../../../widgets/prime_ui.dart';
 
 class EmiInfoScreen extends StatefulWidget {
   const EmiInfoScreen({super.key});
@@ -125,6 +127,9 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    if (AppConfig.isPrimeLocker) {
+      return _buildPrimeUI(context);
+    }
     if (AppConfig.isNovaryn) {
       return _buildNovarynUI(context);
     }
@@ -697,6 +702,430 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
   // Distinct layout vs FastEmi: brand/back hero with the outstanding total,
   // summary as three tinted pill-stats, white detail cards, and a schedule of
   // NvCard tiles. Same data model, refresh and date formatting.
+  // ── Prime Locker flavor UI (dark navy + gold) ──────────────────────────────
+  Widget _buildPrimeUI(BuildContext context) {
+    return Scaffold(
+      backgroundColor: PL.bg0,
+      body: PlBackground(
+        child: RefreshIndicator(
+          color: PL.gold,
+          backgroundColor: PL.card,
+          onRefresh: _fetchDeviceInfo,
+          child: FadeTransition(
+            opacity: _fadeAnim,
+            child: SlideTransition(
+              position: _slideAnim,
+              child: _buildPrimeBody(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _plHero({required Widget below}) {
+    final topInset = MediaQuery.of(context).viewPadding.top;
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: PL.headerGradient,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(28),
+          bottomRight: Radius.circular(28),
+        ),
+        border: Border(bottom: BorderSide(color: PL.goldBorder, width: 1.2)),
+      ),
+      padding: EdgeInsets.fromLTRB(12, topInset + 10, 20, 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PlGlassIconButton(
+                icon: Icons.arrow_back_rounded,
+                size: 40,
+                onTap: () => Navigator.of(context).pop(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('${AppConfig.paymentTerm} Details',
+                    style: PL.font(
+                        size: 20,
+                        weight: FontWeight.w800,
+                        color: PL.textWhite)),
+              ),
+              PlGlassIconButton(
+                icon: Icons.refresh_rounded,
+                size: 40,
+                onTap: _fetchDeviceInfo,
+              ),
+            ],
+          ),
+          below,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrimeBody() {
+    if (isLoading) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(color: PL.gold),
+            const SizedBox(height: 16),
+            Text('Loading ${AppConfig.paymentTerm} information...',
+                style: PL.font(size: 14, color: PL.textMuted)),
+          ],
+        ),
+      );
+    }
+
+    if (errorMessage != null) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          _plHero(below: const SizedBox.shrink()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            child: Column(
+              children: [
+                const PlGoldIcon(
+                    icon: Icons.wifi_off_rounded, size: 60, radius: 18),
+                const SizedBox(height: 18),
+                Text('Sync Error',
+                    style: PL.font(
+                        size: 19, weight: FontWeight.w800, color: PL.red)),
+                const SizedBox(height: 8),
+                Text(errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: PL.font(size: 13.5, color: PL.textMuted, height: 1.4)),
+                const SizedBox(height: 22),
+                PlGoldButton(
+                  label: 'Retry Connection',
+                  icon: Icons.refresh_rounded,
+                  onPressed: _fetchDeviceInfo,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (deviceInfo == null) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          _plHero(below: const SizedBox.shrink()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            child: Column(
+              children: [
+                const PlGoldIcon(
+                    icon: Icons.phonelink_erase_rounded, size: 60, radius: 18),
+                const SizedBox(height: 18),
+                Text('No ${AppConfig.paymentTerm} information',
+                    style: PL.font(
+                        size: 18, weight: FontWeight.w700, color: PL.textMuted)),
+                const SizedBox(height: 8),
+                Text('Pull down to refresh and try again.',
+                    textAlign: TextAlign.center,
+                    style: PL.font(size: 13.5, color: PL.textDim)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    final c = deviceInfo!.customer;
+    final u = deviceInfo!.user;
+    final summary = deviceInfo!.emiSummary;
+    final cur = AppConfig.currencySymbol;
+
+    String money(String? v) =>
+        '$cur${(double.tryParse(v ?? '0') ?? 0.0).toStringAsFixed(2)}';
+
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: _plHero(
+            below: Padding(
+              padding: const EdgeInsets.only(left: 4, top: 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('OUTSTANDING AMOUNT',
+                      style: PL.font(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: PL.textGold,
+                          letterSpacing: 1.5)),
+                  const SizedBox(height: 6),
+                  Text('$cur${summary.totalAmount.toStringAsFixed(2)}',
+                      style: PL.font(
+                          size: 34,
+                          weight: FontWeight.w800,
+                          color: PL.textWhite)),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // Summary stats
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              children: [
+                Expanded(
+                    child: _plStat('Total', '${summary.totalEmi}', PL.gold)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: _plStat('Paid', '${summary.paidEmi}', PL.green)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: _plStat(
+                        'Pending', '${summary.pendingEmi}', PL.amber)),
+              ],
+            ),
+          ),
+        ),
+
+        // Detail cards
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: [
+                const Align(
+                    alignment: Alignment.centerLeft,
+                    child: PlSectionTitle('Customer')),
+                PlCard(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 8),
+                  child: Column(
+                    children: [
+                      PlInfoRow(
+                          icon: Icons.person_rounded,
+                          label: 'Customer Name',
+                          value: c.customerName),
+                      PlInfoRow(
+                          icon: Icons.phone_rounded,
+                          label: 'Phone Number',
+                          value: c.phoneNumber),
+                      PlInfoRow(
+                          icon: Icons.location_on_rounded,
+                          label: 'Address',
+                          value: u.address),
+                      PlInfoRow(
+                          icon: Icons.store_rounded,
+                          label: 'Retailer Name',
+                          value: u.userName),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Align(
+                    alignment: Alignment.centerLeft,
+                    child: PlSectionTitle('Device & Plan')),
+                PlCard(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 8),
+                  child: Column(
+                    children: [
+                      PlInfoRow(
+                          icon: Icons.branding_watermark_rounded,
+                          label: 'Brand',
+                          value: c.brand),
+                      PlInfoRow(
+                          icon: Icons.phone_android_rounded,
+                          label: 'Model',
+                          value: c.model),
+                      PlInfoRow(
+                          icon: Icons.fingerprint_rounded,
+                          label: 'IMEI 1',
+                          value: c.imei1),
+                      if (c.imei2.isNotEmpty)
+                        PlInfoRow(
+                            icon: Icons.fingerprint_rounded,
+                            label: 'IMEI 2',
+                            value: c.imei2),
+                      PlInfoRow(
+                          icon: Icons.sell_rounded,
+                          label: 'Device Price',
+                          value: money(c.devicePrice)),
+                      PlInfoRow(
+                          icon: Icons.payments_rounded,
+                          label: 'Down Payment',
+                          value: money(c.downPayment)),
+                      PlInfoRow(
+                          icon: Icons.calendar_month_rounded,
+                          label: 'Monthly ${AppConfig.paymentTerm}',
+                          value: money(c.monthlyEmi)),
+                      PlInfoRow(
+                          icon: Icons.percent_rounded,
+                          label: 'Interest Rate',
+                          value: '${c.interestRate}%'),
+                      PlInfoRow(
+                          icon: Icons.format_list_numbered_rounded,
+                          label: 'Number of ${AppConfig.paymentTerm}s',
+                          value: c.numberOfEmi),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Schedule
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: PlSectionTitle('${AppConfig.paymentTerm} Schedule')),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _buildPlEmiTile(deviceInfo!.emiList[index]),
+              childCount: deviceInfo!.emiList.length,
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 32)),
+      ],
+    );
+  }
+
+  Widget _plStat(String label, String value, Color color) {
+    return Container(
+      decoration: PL.cardDecoration(
+          border: color.withValues(alpha: 0.45), borderWidth: 1.2),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      child: Column(
+        children: [
+          Text(label.toUpperCase(),
+              style: PL.font(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: PL.textMuted,
+                  letterSpacing: 0.6)),
+          const SizedBox(height: 6),
+          Text(value,
+              style: PL.font(size: 20, weight: FontWeight.w800, color: color)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlEmiTile(EmiDetail emi) {
+    Color statusColor;
+    String statusText;
+    IconData statusIcon;
+    bool hasPenalty = false;
+    double penaltyAmount = 0.0;
+
+    if (emi.isPaid) {
+      statusColor = PL.green;
+      statusText = 'Paid';
+      statusIcon = Icons.check_circle_rounded;
+    } else if (emi.isOverdue()) {
+      statusColor = PL.red;
+      statusText = 'Overdue';
+      statusIcon = Icons.error_rounded;
+      if (deviceInfo != null && deviceInfo!.penalty > 0) {
+        hasPenalty = true;
+        penaltyAmount = deviceInfo!.penalty;
+      }
+    } else {
+      statusColor = PL.amber;
+      statusText = 'Pending';
+      statusIcon = Icons.schedule_rounded;
+    }
+
+    final double baseAmount = double.tryParse(emi.amount) ?? 0.0;
+    final double totalEmiAmount = baseAmount + penaltyAmount;
+    final cur = AppConfig.currencySymbol;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: PL.cardDecoration(
+          border: statusColor.withValues(alpha: 0.4), borderWidth: 1.2),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text('${emi.emiNo}',
+                style: PL.font(
+                    size: 15, weight: FontWeight.w700, color: statusColor)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${AppConfig.paymentTerm} ${emi.emiNo}',
+                    style: PL.font(
+                        size: 14.5,
+                        weight: FontWeight.w700,
+                        color: PL.textWhite)),
+                const SizedBox(height: 2),
+                Text('Due ${_formatDate(emi.dueDate)}',
+                    style: PL.font(size: 12, color: PL.textMuted)),
+                if (hasPenalty) ...[
+                  const SizedBox(height: 6),
+                  PlPill(
+                      label: 'Penalty $cur${penaltyAmount.toStringAsFixed(2)}',
+                      color: PL.red),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('$cur${totalEmiAmount.toStringAsFixed(2)}',
+                  style: PL.font(
+                      size: 15,
+                      weight: FontWeight.w700,
+                      color: hasPenalty ? PL.red : PL.textWhite)),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(statusIcon, size: 13, color: statusColor),
+                  const SizedBox(width: 4),
+                  Text(statusText,
+                      style: PL.font(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: statusColor)),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildNovarynUI(BuildContext context) {
     return Scaffold(
       backgroundColor: NV.pageBg,

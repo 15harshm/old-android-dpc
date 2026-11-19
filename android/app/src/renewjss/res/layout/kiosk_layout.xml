@@ -1,520 +1,394 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Prime Locker Pro kiosk lock screen (luxury dark-navy + gold) matched to the
+  client's reference. Reuses the SAME bound view IDs the shared lock code expects
+  (user_name / user_phone / user_address / payment_photo(+placeholder) /
+  pin_box_1..6 / unlock_button) so KioskActivity + OverlayLockManager bind it
+  unchanged. Extra controls are wired null-safely via the IDs in
+  main/res/values/ids.xml:
+    • sync_token_button   → server sync      • wifi_button → informational
+    • call_retailer_button → dials user_phone • prime_imei → device IMEI value
+  Field mapping: Retailer Name = user_name, Mobile Number = user_phone,
+  IMEI 1 = prime_imei (device IMEI), Customer Name = user_address.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/pl_bg">
 
-    <!-- Premium Solid Dark Background -->
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="#0D0D0D">
+        android:fillViewport="true">
 
-        <!-- Top Status Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="16dp"
-            android:gravity="center_vertical">
+            android:orientation="vertical"
+            android:paddingLeft="18dp"
+            android:paddingRight="18dp"
+            android:paddingTop="30dp"
+            android:paddingBottom="20dp">
 
-            <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_lock_shield"
-                android:tint="#C6F135" />
-
-            <TextView
-                android:layout_width="0dp"
+            <!-- Header: logo + PRIME LOCKER PRO + KIOSK MODE ACTIVE -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="DEVICE PROTECTED BY PRIME LOCKER PRO"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:layout_marginStart="12dp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:src="@mipmap/ic_launcher"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="Prime Locker Pro" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PRIME LOCKER "
+                            android:textColor="#FFFFFF"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.03" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PRO"
+                            android:textColor="#E8B52E"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.03" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="3dp">
+
+                        <View
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/pl_gold_pill"
+                            android:backgroundTint="#35D07F" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="KIOSK MODE ACTIVE"
+                            android:textColor="#9BA7C4"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.08" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- DEVICE LOCKED + overdue banner -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="🔒 LOCKED"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="@drawable/locked_badge_background"
-                android:backgroundTint="#EF4444"
-                android:padding="6dp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="22dp">
 
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:src="@drawable/ic_lock_large"
+                    android:tint="#E8B52E"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="Locked" />
 
-        <!-- Main Scrollable Content Area -->
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:fillViewport="true">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="DEVICE LOCKED"
+                        android:textColor="#FFFFFF"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.02" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="EMI PAYMENT OVERDUE"
+                        android:textColor="#1B1405"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/pl_banner_bg"
+                        android:paddingLeft="12dp"
+                        android:paddingRight="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:layout_marginTop="6dp"
+                        android:letterSpacing="0.04" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Retailer Details card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp"
-                android:gravity="center_horizontal">
+                android:background="@drawable/pl_card_bg"
+                android:padding="16dp"
+                android:layout_marginTop="22dp">
 
-                <!-- Lock Icon -->
-                <ImageView
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:src="@drawable/ic_lock_large"
-                    android:tint="#C6F135"
-                    android:layout_marginBottom="20dp" />
-
-                <!-- Device Locked Title -->
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="DEVICE LOCKED"
-                    android:textColor="#FFFFFF"
-                    android:textSize="26sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.2"
-                    android:layout_marginBottom="6dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Installment Payment Overdue"
-                    android:textColor="#EF4444"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="28dp" />
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_store"
+                        android:tint="#E8B52E"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Retailer" />
 
-                <!-- User Details Card -->
-                <androidx.cardview.widget.CardView
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Retailer Details"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    android:orientation="horizontal">
 
+                    <!-- Left: info rows -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="24dp">
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                        <!-- Customer Name -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginBottom="16dp">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_person"
-                                android:tint="#0D0D0D"
-                                android:layout_marginEnd="12dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Retailer Name"
-                                    android:textColor="#9CA3AF"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/user_name"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Loading..."
-                                    android:textColor="#0D0D0D"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                            </LinearLayout>
-
+                            android:gravity="center_vertical"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp">
+                            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_person" android:tint="#E8B52E" android:layout_marginEnd="8dp" />
+                            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="Retailer Name" android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":  " android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:id="@+id/user_name" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Loading..." android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
                         </LinearLayout>
 
-                        <!-- Phone Number -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginBottom="16dp">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_phone"
-                                android:tint="#0D0D0D"
-                                android:layout_marginEnd="12dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Phone Number"
-                                    android:textColor="#9CA3AF"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/user_phone"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Loading..."
-                                    android:textColor="#0D0D0D"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                            </LinearLayout>
-
+                            android:gravity="center_vertical"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp">
+                            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_phone" android:tint="#E8B52E" android:layout_marginEnd="8dp" />
+                            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="Mobile Number" android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":  " android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:id="@+id/user_phone" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Loading..." android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
                         </LinearLayout>
 
-                        <!-- Address -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_location"
-                                android:tint="#0D0D0D"
-                                android:layout_marginEnd="12dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Address"
-                                    android:textColor="#9CA3AF"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/user_address"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Loading..."
-                                    android:textColor="#0D0D0D"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                            </LinearLayout>
-
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp">
+                            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_lock_shield" android:tint="#E8B52E" android:layout_marginEnd="8dp" />
+                            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="IMEI 1" android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":  " android:textColor="#9BA7C4" android:textSize="12sp" />
+                            <TextView android:id="@+id/prime_imei" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="—" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
                         </LinearLayout>
-
                     </LinearLayout>
 
-                </androidx.cardview.widget.CardView>
-
-                <!-- Payment Photo Card -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="#FFFFFF">
-
+                    <!-- Right: Call Retailer button -->
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:id="@+id/call_retailer_button"
+                        android:layout_width="86dp"
+                        android:layout_height="86dp"
                         android:orientation="vertical"
-                        android:padding="24dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="16dp">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_payment"
-                                android:tint="#0D0D0D"
-                                android:layout_marginEnd="12dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Payment QR Code"
-                                android:textColor="#0D0D0D"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
+                        android:gravity="center"
+                        android:background="@drawable/pl_gold_btn"
+                        android:layout_marginStart="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <ImageView
-                            android:id="@+id/payment_photo"
-                            android:layout_width="200dp"
-                            android:layout_height="200dp"
-                            android:layout_gravity="center"
-                            android:scaleType="centerCrop"
-                            android:background="#F5F6FA"
-                            android:visibility="gone" />
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:src="@drawable/ic_phone"
+                            android:tint="#1B1405"
+                            android:contentDescription="Call" />
 
                         <TextView
-                            android:id="@+id/payment_photo_placeholder"
-                            android:layout_width="match_parent"
-                            android:layout_height="120dp"
-                            android:text="QR Code Loading..."
-                            android:textColor="#6B7280"
-                            android:textSize="14sp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CALL\nRETAILER"
                             android:gravity="center"
-                            android:background="#F5F6FA"
-                            android:layout_marginBottom="8dp" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Warning Card -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="#FFF3F3">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="12dp">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_warning"
-                                android:tint="#EF4444"
-                                android:layout_marginEnd="12dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="IMPORTANT NOTICE"
-                                android:textColor="#EF4444"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Your device has been locked due to overdue installment payment. Please contact your retailer to make the payment and unlock your device."
-                            android:textColor="#6B7280"
-                            android:textSize="13sp"
-                            android:lineSpacingExtra="4dp" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- PIN Unlock Card -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="#FFFFFF">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Offline PIN Unlock"
-                            android:textColor="#0D0D0D"
-                            android:textSize="16sp"
+                            android:textColor="#1B1405"
+                            android:textSize="11sp"
                             android:textStyle="bold"
-                            android:layout_marginBottom="12dp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center"
-                            android:layout_marginBottom="16dp">
-
-                            <EditText
-                                android:id="@+id/pin_box_1"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                            
-                            <EditText
-                                android:id="@+id/pin_box_2"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                            
-                            <EditText
-                                android:id="@+id/pin_box_3"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                            
-                            <EditText
-                                android:id="@+id/pin_box_4"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                            
-                            <EditText
-                                android:id="@+id/pin_box_5"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                            
-                            <EditText
-                                android:id="@+id/pin_box_6"
-                                android:layout_width="40dp"
-                                android:layout_height="55dp"
-                                android:layout_marginHorizontal="4dp"
-                                android:background="@drawable/otp_box_selector"
-                                android:gravity="center"
-                                android:inputType="numberPassword"
-                                android:maxLength="1"
-                                android:textColor="#0D0D0D"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:focusable="true"
-                                android:focusableInTouchMode="true"
-                                android:clickable="true" />
-                        </LinearLayout>
-
-                        <Button
-                            android:id="@+id/unlock_button"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="UNLOCK DEVICE"
-                            android:textColor="#0D0D0D"
-                            android:backgroundTint="#C6F135"
-                            android:textStyle="bold" />
-
+                            android:layout_marginTop="4dp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </LinearLayout>
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#24314F"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_person" android:tint="#E8B52E" android:layout_marginEnd="8dp" />
+                    <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="Customer Name" android:textColor="#9BA7C4" android:textSize="12sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":  " android:textColor="#9BA7C4" android:textSize="12sp" />
+                    <TextView android:id="@+id/user_address" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="—" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
-        </ScrollView>
-
-        <!-- Bottom Status Bar -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="16dp"
-            android:gravity="center_vertical"
-            android:background="#0F0F0F">
-
-            <TextView
-                android:layout_width="0dp"
+            <!-- Device Unlock card -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="🛡️ Prime Locker Pro Device Security"
-                android:textColor="#FFFFFF"
+                android:orientation="vertical"
+                android:background="@drawable/pl_card_bg"
+                android:padding="18dp"
+                android:layout_marginTop="18dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_lock_large" android:tint="#E8B52E" android:layout_marginEnd="8dp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEVICE UNLOCK" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Enter your 6-digit authorized unlock code"
+                    android:textColor="#9BA7C4"
+                    android:textSize="13sp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:layout_marginBottom="16dp">
+
+                    <EditText android:id="@+id/pin_box_1" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                    <EditText android:id="@+id/pin_box_2" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                    <EditText android:id="@+id/pin_box_3" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                    <EditText android:id="@+id/pin_box_4" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                    <EditText android:id="@+id/pin_box_5" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                    <EditText android:id="@+id/pin_box_6" android:layout_width="44dp" android:layout_height="52dp" android:layout_marginHorizontal="4dp" android:background="@drawable/pl_pin_box" android:gravity="center" android:inputType="numberPassword" android:maxLength="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/unlock_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="🔒  UNLOCK DEVICE"
+                    android:textColor="#1B1405"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/pl_gold_btn"
+                    android:stateListAnimator="@null" />
+            </LinearLayout>
+
+            <!-- Hidden QR fields (bound IDs required by shared code) -->
+            <ImageView android:id="@+id/payment_photo" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+            <TextView android:id="@+id/payment_photo_placeholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:visibility="gone" />
+
+            <!-- Sync | WiFi -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="20dp">
+
+                <LinearLayout
+                    android:id="@+id/sync_token_button"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:background="@drawable/pl_gold_pill"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_sync_token" android:tint="#1B1405" android:layout_marginEnd="8dp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sync" android:textColor="#1B1405" android:textSize="15sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:layout_width="1dp" android:layout_height="26dp" android:background="#24314F" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" />
+
+                <LinearLayout
+                    android:id="@+id/wifi_button"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:background="@drawable/pl_gold_pill"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_wifi" android:tint="#1B1405" android:layout_marginEnd="8dp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WiFi" android:textColor="#1B1405" android:textSize="15sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Footer -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Powered by Prime Locker"
+                android:textColor="#6B779A"
                 android:textSize="12sp"
-                android:gravity="center" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="v2.5"
-                android:textColor="#4B5563"
-                android:textSize="10sp" />
-
+                android:gravity="center"
+                android:layout_marginTop="20dp" />
         </LinearLayout>
-
-    </LinearLayout>
-
+    </ScrollView>
 </FrameLayout>

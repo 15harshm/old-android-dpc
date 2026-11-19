@@ -4,7 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../config/app_config.dart';
 import '../config/fastemi_theme.dart';
 import '../config/novaryn_theme.dart';
+import '../config/prime_theme.dart';
 import 'novaryn_ui.dart';
+import 'prime_ui.dart';
 
 class PermissionSetupScreen extends StatefulWidget {
   final Future<void> Function() onAllPermissionsGranted;
@@ -234,6 +236,9 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (AppConfig.isPrimeLocker) {
+      return _buildPrimeUI(context);
+    }
     if (AppConfig.isNovaryn) {
       return _buildNovarynUI(context);
     }
@@ -441,6 +446,201 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
   // Distinct layout vs FastEmi: brand hero with a live "granted X/N" progress
   // ring, permissions as glossy-icon cards with a tap-to-grant chevron / check,
   // and a sticky gradient CTA. All permission logic/callbacks unchanged.
+  // ── Prime Locker flavor UI (dark navy + gold) ──────────────────────────────
+  Widget _buildPrimeUI(BuildContext context) {
+    final grantedCount = _permissionStatus.values.where((v) => v).length;
+    final total = _permissions.length;
+    final progress = total == 0 ? 0.0 : grantedCount / total;
+    final topInset = MediaQuery.of(context).viewPadding.top;
+
+    Widget tintIcon(IconData icon, Color c) => Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.withValues(alpha: 0.5)),
+          ),
+          child: Icon(icon, color: c, size: 22),
+        );
+
+    return Scaffold(
+      backgroundColor: PL.bg0,
+      body: PlBackground(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: PL.gold))
+            : Column(
+                children: [
+                  // Hero with progress ring
+                  Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: PL.headerGradient,
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(28),
+                        bottomRight: Radius.circular(28),
+                      ),
+                      border: Border(
+                          bottom: BorderSide(color: PL.goldBorder, width: 1.2)),
+                    ),
+                    padding: EdgeInsets.fromLTRB(20, topInset + 16, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: const [
+                            PlGoldIcon(icon: Icons.lock_rounded, size: 42),
+                            SizedBox(width: 12),
+                            PlWordmark(size: 17),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Row(
+                          children: [
+                            SizedBox(
+                              width: 58,
+                              height: 58,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 58,
+                                    height: 58,
+                                    child: CircularProgressIndicator(
+                                      value: progress,
+                                      strokeWidth: 5,
+                                      backgroundColor:
+                                          Colors.white.withValues(alpha: 0.12),
+                                      valueColor: const AlwaysStoppedAnimation(
+                                          PL.gold),
+                                    ),
+                                  ),
+                                  Text('$grantedCount/$total',
+                                      style: PL.font(
+                                          size: 14,
+                                          weight: FontWeight.w700,
+                                          color: PL.textWhite)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Grant Permissions',
+                                      style: PL.font(
+                                          size: 23,
+                                          weight: FontWeight.w800,
+                                          color: PL.textWhite)),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _allPermissionsGranted
+                                        ? 'All set — you can continue'
+                                        : 'Enable each permission to protect this device',
+                                    style: PL.font(
+                                        size: 12.5,
+                                        color: PL.textMuted,
+                                        height: 1.35),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Permission list
+                  Expanded(
+                    child: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                      itemCount: _permissions.length,
+                      itemBuilder: (context, index) {
+                        final permission = _permissions[index];
+                        final isGranted =
+                            _permissionStatus[permission['key']] ?? false;
+                        return PlCard(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(14),
+                          onTap: isGranted
+                              ? null
+                              : () => _requestPermission(permission['key']),
+                          child: Row(
+                            children: [
+                              tintIcon(permission['icon'],
+                                  isGranted ? PL.green : PL.gold),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(permission['name'],
+                                        style: PL.font(
+                                            size: 15,
+                                            weight: FontWeight.w700,
+                                            color: PL.textWhite)),
+                                    const SizedBox(height: 2),
+                                    Text(permission['description'],
+                                        style: PL.font(
+                                            size: 12, color: PL.textMuted)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (isGranted)
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                      color: PL.green, shape: BoxShape.circle),
+                                  child: const Icon(Icons.check_rounded,
+                                      color: Colors.white, size: 16),
+                                )
+                              else
+                                const PlPill(
+                                    label: 'Grant',
+                                    icon: Icons.chevron_right_rounded),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  // Sticky CTA
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: PL.bg1,
+                      border: Border(
+                          top: BorderSide(color: Color(0xFF24314F), width: 1)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                        child: PlGoldButton(
+                          label: _allPermissionsGranted
+                              ? 'Continue'
+                              : 'Grant All Permissions',
+                          icon: _allPermissionsGranted
+                              ? Icons.check_circle_rounded
+                              : Icons.lock_open_rounded,
+                          onPressed:
+                              _allPermissionsGranted && !_isProcessingDeviceAdmin
+                                  ? () async {
+                                      await widget.onAllPermissionsGranted();
+                                    }
+                                  : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
   Widget _buildNovarynUI(BuildContext context) {
     final grantedCount =
         _permissionStatus.values.where((v) => v).length;

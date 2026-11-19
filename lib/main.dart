@@ -10,6 +10,7 @@ import 'package:emi_locker_dpc/widgets/main_screen.dart';
 import 'config/app_config.dart';
 import 'config/fastemi_theme.dart';
 import 'config/novaryn_theme.dart';
+import 'config/prime_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,11 +25,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: AppConfig.appName,
-      theme: AppConfig.isNovaryn
-          ? buildNovarynTheme()
-          : (AppConfig.usesFastEmiUi
-              ? FastEmiTheme.themeData
-              : ThemeData(primarySwatch: Colors.blue, fontFamily: 'Roboto')),
+      theme: AppConfig.isPrimeLocker
+          ? buildPrimeTheme()
+          : AppConfig.isNovaryn
+              ? buildNovarynTheme()
+              : (AppConfig.usesFastEmiUi
+                  ? FastEmiTheme.themeData
+                  : ThemeData(
+                      primarySwatch: Colors.blue, fontFamily: 'Roboto')),
       home: const HomePage(),
       debugShowCheckedModeBanner: false,
     );

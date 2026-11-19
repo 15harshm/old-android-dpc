@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
@@ -703,6 +704,23 @@ class KioskActivity : ComponentActivity() {
             }
             findViewById<View?>(R.id.wifi_button)?.setOnClickListener {
                 Toast.makeText(this, "Please connect to Wi-Fi to sync", Toast.LENGTH_SHORT).show()
+            }
+            // Prime Locker kiosk extras (null-safe; only its layout has these IDs).
+            findViewById<TextView?>(R.id.prime_imei)?.let { it.text = getDeviceImei() }
+            findViewById<View?>(R.id.call_retailer_button)?.setOnClickListener {
+                val phone = userPhoneText.text?.toString()?.trim().orEmpty()
+                if (phone.isEmpty() || phone.equals("Loading...", true) ||
+                    phone.equals("N/A", true) || phone.equals("Contact Support", true)) {
+                    Toast.makeText(this, "Phone number not available", Toast.LENGTH_SHORT).show()
+                } else {
+                    try {
+                        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "dial failed: ${e.message}")
+                    }
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to setup optional controls: ${e.message}")

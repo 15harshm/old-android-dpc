@@ -15,4 +15,7 @@
     <item name="sync_token_button" type="id" />
     <item name="wifi_button" type="id" />
     <item name="pin_unlock_card" type="id" />
+    <!-- Prime Locker (renewjss) kiosk extras -->
+    <item name="call_retailer_button" type="id" />
+    <item name="prime_imei" type="id" />
 </resources>

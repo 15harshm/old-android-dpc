@@ -5,7 +5,9 @@ import 'package:emi_locker_dpc/features/emi/presentation/emi_info_screen.dart';
 import '../config/app_config.dart';
 import '../config/fastemi_theme.dart';
 import '../config/novaryn_theme.dart';
+import '../config/prime_theme.dart';
 import 'novaryn_ui.dart';
+import 'prime_ui.dart';
 import '../services/imei_service.dart';
 
 class MainScreen extends StatefulWidget {
@@ -121,6 +123,9 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (AppConfig.isPrimeLocker) {
+      return _buildPrimeUI(context);
+    }
     if (AppConfig.isNovaryn) {
       return _buildNovarynUI(context);
     }
@@ -796,6 +801,325 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   // "Account Details" card (not a 2x2 stat grid), tinted-icon quick actions, and
   // a full-width gradient CTA (no FAB). The hidden remove-DPC trigger and every
   // callback (refresh, call, overdue/confirm dialogs, removal gating) are kept.
+  // ── Prime Locker flavor UI (dark navy + gold) ──────────────────────────────
+  // Luxury dark theme matched to the Prime Locker kiosk reference. Same data and
+  // callbacks as the other flavors. Scoped to renewjss via AppConfig.isPrimeLocker.
+  Widget _buildPrimeUI(BuildContext context) {
+    final info = widget.deviceInfo;
+    final customerName = info?['customerName'] ?? 'Valued Customer';
+    final pendingEmiCount = info?['pendingEmi'] ?? 0;
+    final allPaid = info != null && pendingEmiCount == 0;
+
+    void handleRemove() {
+      if (info == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Loading device information...'),
+            backgroundColor: PL.amber));
+        return;
+      }
+      final pendingEmi =
+          int.tryParse(info['pendingEmi']?.toString() ?? '0') ?? 0;
+      final totalEmi = int.tryParse(info['totalEmi']?.toString() ?? '0') ?? 0;
+      if (totalEmi <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                'Cannot remove restrictions: no ${AppConfig.paymentTerm} details found'),
+            backgroundColor: PL.amber));
+      } else if (pendingEmi > 0) {
+        _showOverdueDialog(context, pendingEmi);
+      } else {
+        _showConfirmUninstallDialog(context);
+      }
+    }
+
+    Widget actionTile({
+      required String title,
+      required String subtitle,
+      required IconData icon,
+      required VoidCallback onTap,
+    }) =>
+        PlCard(
+          onTap: onTap,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PlGoldIcon(icon: icon, size: 44),
+              const SizedBox(height: 12),
+              Text(title,
+                  style: PL.font(
+                      size: 15, weight: FontWeight.w700, color: PL.textWhite)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: PL.font(size: 12, color: PL.textMuted)),
+            ],
+          ),
+        );
+
+    final topInset = MediaQuery.of(context).viewPadding.top;
+
+    return Scaffold(
+      backgroundColor: PL.bg0,
+      body: PlBackground(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            // Hero
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: PL.headerGradient,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(28),
+                    bottomRight: Radius.circular(28),
+                  ),
+                  border: Border(
+                      bottom: BorderSide(color: PL.goldBorder, width: 1.2)),
+                ),
+                padding: EdgeInsets.fromLTRB(20, topInset + 16, 20, 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onLongPress: handleRemove,
+                          behavior: HitTestBehavior.opaque,
+                          child: const PlGoldIcon(
+                              icon: Icons.lock_rounded, size: 44),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const PlWordmark(size: 17),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: allPaid ? PL.green : PL.amber,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                      allPaid
+                                          ? 'DEVICE PROTECTED'
+                                          : 'PAYMENT DUE',
+                                      style: PL.font(
+                                          size: 10.5,
+                                          weight: FontWeight.w600,
+                                          color: PL.textMuted,
+                                          letterSpacing: 1.0)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        PlGlassIconButton(
+                          icon: Icons.sync_rounded,
+                          busy: _isRefreshingToken,
+                          onTap: _isRefreshingToken ? null : _refreshToken,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Text('Welcome back,',
+                        style: PL.font(size: 13, color: PL.textMuted)),
+                    const SizedBox(height: 2),
+                    Text(customerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PL.font(
+                            size: 24,
+                            weight: FontWeight.w800,
+                            color: PL.textWhite)),
+                  ],
+                ),
+              ),
+            ),
+
+            // Status card
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: PlCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      PlGoldIcon(
+                        icon: allPaid
+                            ? Icons.verified_rounded
+                            : Icons.warning_amber_rounded,
+                        size: 50,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${AppConfig.paymentTerm} STATUS'.toUpperCase(),
+                                style: PL.font(
+                                    size: 10.5,
+                                    weight: FontWeight.w700,
+                                    color: PL.textGold,
+                                    letterSpacing: 1.2)),
+                            const SizedBox(height: 4),
+                            Text(
+                              info == null
+                                  ? 'Loading...'
+                                  : (pendingEmiCount > 0
+                                      ? '$pendingEmiCount Overdue'
+                                      : 'All Paid'),
+                              style: PL.font(
+                                  size: 22,
+                                  weight: FontWeight.w800,
+                                  color: info == null
+                                      ? PL.textMuted
+                                      : (allPaid ? PL.green : PL.red)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PlPill(
+                        label: info == null
+                            ? 'Syncing'
+                            : (allPaid ? 'Protected' : 'Action Needed'),
+                        icon: allPaid
+                            ? Icons.shield_rounded
+                            : Icons.priority_high_rounded,
+                        color: info == null
+                            ? PL.gold
+                            : (allPaid ? PL.green : PL.amber),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Account details
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const PlSectionTitle('Account Details',
+                        icon: Icons.account_circle_rounded),
+                    PlCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: Column(
+                        children: [
+                          if (info != null) ...[
+                            PlInfoRow(
+                                icon: Icons.person_rounded,
+                                label: 'Customer',
+                                value: info['customerName'] ?? '—'),
+                            PlInfoRow(
+                                icon: Icons.phone_android_rounded,
+                                label: 'Device',
+                                value: info['deviceModel'] ?? '—'),
+                            PlInfoRow(
+                                icon: Icons.store_rounded,
+                                label: 'Retailer',
+                                value: info['retailerName'] ?? '—'),
+                            PlInfoRow(
+                                icon: Icons.call_rounded,
+                                label: 'Helpline',
+                                value: info['retailerPhone'] ?? '—'),
+                          ],
+                          PlInfoRow(
+                              icon: Icons.fingerprint_rounded,
+                              label: 'Device IMEI',
+                              value: _imei.isNotEmpty ? _imei : '—'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Quick actions
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const PlSectionTitle('Quick Actions',
+                        icon: Icons.bolt_rounded),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: actionTile(
+                            title: 'Helpline',
+                            subtitle: 'Call support',
+                            icon: Icons.support_agent_rounded,
+                            onTap: () {
+                              final phone = info?['retailerPhone'] ?? '';
+                              if (phone.isNotEmpty) {
+                                _launchCaller(phone);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content:
+                                            Text('Helpline number not available'),
+                                        backgroundColor: PL.red));
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: actionTile(
+                            title: 'Sync',
+                            subtitle: _isRefreshingToken
+                                ? 'Refreshing...'
+                                : 'Force reload',
+                            icon: Icons.sync_rounded,
+                            onTap: _isRefreshingToken ? () {} : _refreshToken,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // CTA
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+                child: PlGoldButton(
+                  label: 'View ${AppConfig.paymentTerm} Information',
+                  icon: Icons.receipt_long_rounded,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const EmiInfoScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildNovarynUI(BuildContext context) {
     final info = widget.deviceInfo;
     final customerName = info?['customerName'] ?? 'Valued Customer';

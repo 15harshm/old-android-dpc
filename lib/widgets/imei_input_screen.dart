@@ -4,7 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../config/app_config.dart';
 import '../config/fastemi_theme.dart';
 import '../config/novaryn_theme.dart';
+import '../config/prime_theme.dart';
 import 'novaryn_ui.dart';
+import 'prime_ui.dart';
 
 class ImeiInputScreen extends StatelessWidget {
   final TextEditingController imei1Controller;
@@ -20,6 +22,9 @@ class ImeiInputScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppConfig.isPrimeLocker) {
+      return _buildPrimeUI(context);
+    }
     if (AppConfig.isNovaryn) {
       return _buildNovarynUI(context);
     }
@@ -106,6 +111,105 @@ class ImeiInputScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ── Prime Locker flavor UI (dark navy + gold) ──────────────────────────────
+  // Same logic/callbacks as the other flavors; luxury dark theme matched to the
+  // Prime Locker kiosk reference. Scoped to renewjss via AppConfig.isPrimeLocker.
+  Widget _buildPrimeUI(BuildContext context) {
+    Widget field(TextEditingController c, String label) => TextField(
+          controller: c,
+          keyboardType: TextInputType.text,
+          style: PL.font(size: 15, weight: FontWeight.w600, color: PL.textWhite),
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: 'Enter $label',
+            prefixIcon: const Icon(Icons.pin_rounded),
+          ),
+        );
+
+    return Scaffold(
+      backgroundColor: PL.bg0,
+      body: PlBackground(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: PlHero(
+                statusText: 'MOBILE • EMI • LOCKER',
+                statusDotColor: PL.gold,
+                title: 'Device Setup',
+                subtitle:
+                    'Register this device to activate Prime Locker protection.',
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                child: PlCard(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const PlGoldIcon(
+                              icon: Icons.verified_user_rounded, size: 42),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Verify your device',
+                                    style: PL.font(
+                                        size: 17,
+                                        weight: FontWeight.w700,
+                                        color: PL.textWhite)),
+                                const SizedBox(height: 2),
+                                Text('Enter both IMEI numbers to continue',
+                                    style: PL.font(
+                                        size: 12.5, color: PL.textMuted)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      field(imei1Controller, 'IMEI 1'),
+                      const SizedBox(height: 14),
+                      field(imei2Controller, 'IMEI 2'),
+                      const SizedBox(height: 22),
+                      PlGoldButton(
+                        label: 'Save & Continue',
+                        icon: Icons.arrow_forward_rounded,
+                        onPressed: onSave,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 24),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.shield_rounded,
+                          size: 15, color: PL.textDim),
+                      const SizedBox(width: 6),
+                      Text('Secured by ${AppConfig.appName}',
+                          style: PL.font(size: 12, color: PL.textDim)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

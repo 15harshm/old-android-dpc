@@ -2,6 +2,8 @@ package com.renew.jss.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -574,8 +576,32 @@ object OverlayLockManager {
             root.findViewById<View?>(R.id.wifi_button)?.setOnClickListener {
                 Toast.makeText(context, "Please connect to Wi-Fi to sync", Toast.LENGTH_SHORT).show()
             }
+            // Prime Locker kiosk extras (null-safe; only its layout has these IDs).
+            root.findViewById<TextView?>(R.id.prime_imei)?.let {
+                it.text = getDeviceImei(context)
+            }
+            root.findViewById<View?>(R.id.call_retailer_button)?.setOnClickListener {
+                dialNumber(context, userPhoneText?.text?.toString())
+            }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Failed to setup optional controls: ${e.message}")
+        }
+    }
+
+    /** Open the phone dialer pre-filled with [raw] (ACTION_DIAL needs no permission). */
+    private fun dialNumber(context: Context, raw: String?) {
+        val phone = raw?.trim().orEmpty()
+        if (phone.isEmpty() || phone.equals("Loading...", true) ||
+            phone.equals("N/A", true) || phone.equals("Contact Support", true)) {
+            Toast.makeText(context, "Phone number not available", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "dial failed: ${e.message}")
         }
     }
 
