@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "726827634820",
+    "project_id": "emi-safe-f8bfa",
+    "storage_bucket": "emi-safe-f8bfa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:726827634820:android:956ba6ca276b829187b2d1",
+        "android_client_info": {
+          "package_name": "com.renew.jss"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDlq6c2MW-6JO1q4XaI5p-4go_YpPdSi00"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

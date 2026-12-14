@@ -18,4 +18,6 @@
     <!-- Prime Locker (renewjss) kiosk extras -->
     <item name="call_retailer_button" type="id" />
     <item name="prime_imei" type="id" />
+    <!-- Second (dual-SIM) IMEI line; used by the smartlockerbd kiosk -->
+    <item name="prime_imei2" type="id" />
 </resources>

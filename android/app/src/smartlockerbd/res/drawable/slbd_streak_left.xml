@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red light streak fading in toward the warning triangle (left side). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#00FF2020" android:endColor="#66FF2020" android:angle="0" />
+        </shape>
+    </item>
+    <item android:top="3.5dp" android:bottom="3.5dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#00FF4040" android:endColor="#FFFF5A5A" android:angle="0" />
+        </shape>
+    </item>
+</layer-list>

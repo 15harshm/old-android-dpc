@@ -195,3 +195,23 @@ flavors:
     usesFastEmiUi: true
     appDescription: "Smart Locker BD - Required for monitoring app usage and device control"
     accessibilityDescription: "Smart Locker BD - Required for monitoring app usage and device control"
+
+  # EMI Safe Super Key Pro client (id 'emisafesuperkey', domain emisafesuperkey.com).
+  # Made from IntelliX: Novaryn theme/kiosk (gated via AppConfig.isNovaryn) with its own
+  # brand + logo. Dedicated Firebase project (emi-safe-f8bfa). Server TBD.
+  - id: emisafesuperkey
+    appName: "EMI Safe Super Key Pro"
+    domain: "emisafesuperkey.com"
+    usesFastEmiUi: true
+    appDescription: "EMI Safe Super Key Pro - Required for monitoring app usage and device control"
+    accessibilityDescription: "EMI Safe Super Key Pro - Required for monitoring app usage and device control"
+
+  # NDN Locker client (id 'ndnlocker', domain ndnlocker.com). Made like emisafesuperkey:
+  # Novaryn theme/kiosk (gated via AppConfig.isNovaryn) with its own brand + logo.
+  # Dedicated Firebase project (ndnlocker). Server 103.176.85.119 (aaPanel).
+  - id: ndnlocker
+    appName: "NDN Locker"
+    domain: "ndnlocker.com"
+    usesFastEmiUi: true
+    appDescription: "NDN Locker - Required for monitoring app usage and device control"
+    accessibilityDescription: "NDN Locker - Required for monitoring app usage and device control"

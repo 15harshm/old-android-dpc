@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Purple round "call retailer" button behind the phone glyph. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <stroke android:width="4dp" android:color="#33B060FF" />
+        </shape>
+    </item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
+        <shape android:shape="oval">
+            <gradient android:startColor="#6A2CF0" android:endColor="#B046FF" android:angle="315" />
+            <stroke android:width="1.5dp" android:color="#E2C4FF" />
+        </shape>
+    </item>
+</layer-list>

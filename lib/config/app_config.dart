@@ -30,7 +30,9 @@ class AppConfig {
       currentFlavor == 'novarynlock' ||
       currentFlavor == 'jssdemo' ||
       currentFlavor == 'intellixsoft' ||
-      currentFlavor == 'smartlockerbd';
+      currentFlavor == 'smartlockerbd' ||
+      currentFlavor == 'emisafesuperkey' ||
+      currentFlavor == 'ndnlocker';
 
   /// Prime Locker flavor gate. The renewjss client ("Prime Locker Pro") gets a
   /// distinct luxury dark-navy + gold theme and a custom kiosk lock screen

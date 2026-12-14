@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neon card: soft purple halo, purple->blue gradient border (4dp..6.5dp in), dark glass fill.
+     Content must use >= 8dp padding so it stays inside the border. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp" />
+            <stroke android:width="5dp" android:color="#22A855FF" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="26dp" />
+            <stroke android:width="3dp" android:color="#55B060FF" />
+        </shape>
+    </item>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient android:startColor="#C04CFF" android:centerColor="#8A5CFF" android:endColor="#4C8BFF" android:angle="0" />
+        </shape>
+    </item>
+    <item android:left="6.5dp" android:top="6.5dp" android:right="6.5dp" android:bottom="6.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="22dp" />
+            <gradient android:startColor="#EC0A0F33" android:endColor="#EC060A24" android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

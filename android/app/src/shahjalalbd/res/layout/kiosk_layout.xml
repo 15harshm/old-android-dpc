@@ -335,7 +335,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Your device has been locked due to overdue installment payment. Please contact your retailer to make the payment and unlock your device."
+                            android:text="প্রিয় গ্রাহক\nসঠিক সময়ে কিস্তির টাকা জমা না করার জন্য মোবাইলটি লক হয়ে গেছে।কিস্তি পরিশোধ করুন লক খুলে যাবে।অযথা ফোন খোলার চেষ্টা করবেন না,নষ্ট হয়ে যাবে।"
                             android:textColor="#6B7280"
                             android:textSize="13sp"
                             android:lineSpacingExtra="4dp" />

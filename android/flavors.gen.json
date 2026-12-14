@@ -196,5 +196,23 @@
     "socketBase": "https://socket.smartlockerbd.com",
     "appDescription": "Smart Locker BD - Required for monitoring app usage and device control",
     "accessibilityDescription": "Smart Locker BD - Required for monitoring app usage and device control"
+  },
+  {
+    "id": "emisafesuperkey",
+    "appName": "EMI Safe Super Key Pro",
+    "domain": "emisafesuperkey.com",
+    "apiBase": "https://emisafesuperkey.com/api2",
+    "socketBase": "https://socket.emisafesuperkey.com",
+    "appDescription": "EMI Safe Super Key Pro - Required for monitoring app usage and device control",
+    "accessibilityDescription": "EMI Safe Super Key Pro - Required for monitoring app usage and device control"
+  },
+  {
+    "id": "ndnlocker",
+    "appName": "NDN Locker",
+    "domain": "ndnlocker.com",
+    "apiBase": "https://ndnlocker.com/api2",
+    "socketBase": "https://socket.ndnlocker.com",
+    "appDescription": "NDN Locker - Required for monitoring app usage and device control",
+    "accessibilityDescription": "NDN Locker - Required for monitoring app usage and device control"
   }
 ]

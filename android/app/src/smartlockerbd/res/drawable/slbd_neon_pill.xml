@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Purple glowing pill (ধন্যবাদ / RETAILER DETAILS labels). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="40dp" />
+            <stroke android:width="4dp" android:color="#33B060FF" />
+        </shape>
+    </item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="40dp" />
+            <gradient android:startColor="#5A22D8" android:centerColor="#8A35F0" android:endColor="#B046FF" android:angle="0" />
+            <stroke android:width="1.5dp" android:color="#E2C4FF" />
+        </shape>
+    </item>
+</layer-list>

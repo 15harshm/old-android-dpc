@@ -22,6 +22,7 @@
     "aapanel_grp1":    { "method": "ftps", "host": "AAPANEL_GRP1_IP", "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
     "aapanel_grp2":    { "method": "ftps", "host": "AAPANEL_GRP2_IP", "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
     "aapanel_grp3":    { "method": "ftps", "host": "AAPANEL_GRP3_IP", "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
+    "aapanel_ndnlocker": { "method": "ftps", "host": "NDNLOCKER_IP",  "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
     "cpanel_eplocker": { "method": "ftps", "host": "eplocker.com",    "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
     "cpanel_jssdemo":  { "method": "ftps", "host": "emijssdemo.xyz",  "port": 21, "user": "FTP_USER", "password": "FTP_PASS" },
     "cpanel_emipay":   { "method": "ftps", "host": "emipay24.com",    "port": 21, "user": "FTP_USER", "password": "FTP_PASS" }
@@ -47,6 +48,8 @@
     "renewjss":       { "server": "aapanel_grp3", "local": "app-renewjss-release.apk",       "remote_path": "apirenewjss.com/apk/running-dpc.apk" },
     "intellixsoft":   { "server": "aapanel_grp3", "local": "app-intellixsoft-release.apk",   "remote_path": "intellixsoft.in/apk/running-dpc.apk" },
     "smartlockerbd":  { "server": "aapanel_grp3", "local": "app-smartlockerbd-release.apk",  "remote_path": "smartlockerbd.com/apk/running-dpc.apk" },
+    "emisafesuperkey": { "server": "aapanel_grp3", "local": "app-emisafesuperkey-release.apk", "remote_path": "emisafesuperkey.com/apk/running-dpc.apk" },
+    "ndnlocker":      { "server": "aapanel_ndnlocker", "local": "app-ndnlocker-release.apk",   "remote_path": "apk/running-dpc.apk" },
     "jssdemo":        { "server": "cpanel_jssdemo", "local": "app-jssdemo-release.apk",      "remote_path": "public_html/apk/running-dpc.apk" },
 
     "epLocker":       { "server": "aapanel_grp2", "local": "app-eplocker-release.apk",       "remote_path": "eplocker.com/apk/running-dpc.apk" },
