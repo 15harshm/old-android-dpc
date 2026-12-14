@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../services/policy_api_service.dart';
 import '../../../core/device_info_response.dart';
 import '../../../utils/network_helper.dart';
+import '../../../utils/imei_utils.dart';
 import '../../../config/app_config.dart';
 import '../../../config/fastemi_theme.dart';
 import '../../../config/novaryn_theme.dart';
@@ -108,7 +109,7 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
   Future<String?> _getSavedImei1() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('user_imei1');
+      return cleanOrRaw(prefs.getString('user_imei1'));
     } catch (e) {
       print('Error getting saved IMEI1: $e');
       return null;
@@ -118,7 +119,7 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
   Future<String?> _getSavedImei2() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('user_imei2');
+      return cleanOrRaw(prefs.getString('user_imei2'));
     } catch (e) {
       print('Error getting saved IMEI2: $e');
       return null;

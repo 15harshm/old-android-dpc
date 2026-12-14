@@ -340,7 +340,7 @@ object GpsFetchService {
     private fun getDeviceImei(context: Context): String? {
         return try {
             val prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-            prefs.getString("user_imei1", null)
+            com.renew.jss.utils.ImeiUtils.cleanOrRaw(prefs.getString("user_imei1", null))
         } catch (e: Exception) {
             Log.e(TAG, "soc-loc ? Failed to get saved IMEI: ${e.message}")
             null

@@ -7,6 +7,7 @@ import 'package:emi_locker_dpc/services/imei_service.dart';
 import 'package:emi_locker_dpc/widgets/imei_input_screen.dart';
 import 'package:emi_locker_dpc/widgets/permission_setup_screen.dart';
 import 'package:emi_locker_dpc/widgets/main_screen.dart';
+import 'package:emi_locker_dpc/utils/imei_utils.dart';
 import 'config/app_config.dart';
 import 'config/fastemi_theme.dart';
 import 'config/novaryn_theme.dart';
@@ -63,6 +64,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   bool _isFetchingDeviceInfo = false;
   final TextEditingController _imei1Controller = TextEditingController();
   final TextEditingController _imei2Controller = TextEditingController();
+  // Bug 6: why the device-info lookup failed (null = OK / still loading), whether
+  // the IMEI screen was opened from the home screen (shows Cancel; saving returns
+  // to home instead of the one-time permission setup), and a once-per-session
+  // guard for auto-opening it when the stored IMEI is unrecoverable.
+  ImeiLookupIssue? _lookupIssue;
+  bool _reenterMode = false;
+  bool _autoReenterShown = false;
 
   @override
   void initState() {
@@ -89,8 +97,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         setState(() {
           _showImeiInput = true;
           _showPermissionSetup = false;
-          _imei1Controller.text = deviceImeis?['imei1'] ?? '';
-          _imei2Controller.text = deviceImeis?['imei2'] ?? '';
+          _imei1Controller.text = normalizeImei(deviceImeis?['imei1']) ?? '';
+          _imei2Controller.text = normalizeImei(deviceImeis?['imei2']) ?? '';
         });
         print('RunningDPC: IMEI not saved - showing IMEI screen');
         return; // STOP HERE - don't proceed further
@@ -105,6 +113,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       final prefs = await SharedPreferences.getInstance();
       final setupCompleted =
           prefs.getBool('permissions_setup_completed') ?? false;
+
+      if (!setupCompleted && await ImeiService.isSavedImei1Unrecoverable()) {
+        // Bug 6: saved IMEI can't be cleaned into a valid 15-digit IMEI (wrong
+        // length / typo). Ask for it again before enrollment continues.
+        print('RunningDPC: Saved IMEI invalid - showing IMEI screen');
+        setState(() {
+          _showImeiInput = true;
+          _showPermissionSetup = false;
+          _imei1Controller.text = '';
+          _imei2Controller.text = normalizeImei(deviceImeis['imei2']) ?? '';
+        });
+        return;
+      }
 
       if (!setupCompleted) {
         print('RunningDPC: Enrollment not completed - showing permission screen');
@@ -152,29 +173,104 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _saveImei() async {
-    if (_imei1Controller.text.isEmpty || _imei2Controller.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter both IMEI 1 and IMEI 2'),
-          backgroundColor: Colors.red,
+  static const _invalidImei1Message =
+      'Invalid IMEI. Dial *#06# on this phone and enter the 15-digit IMEI 1.';
+  static const _invalidImei2Message =
+      'Invalid IMEI 2. Dial *#06# on this phone and enter the 15-digit IMEI 2.';
+
+  void _showImeiError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
+
+  Future<bool> _confirmImei(String imei1, String imei2) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm IMEI'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Confirm IMEI 1: $imei1',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('IMEI 2: $imei2', style: const TextStyle(fontSize: 14)),
+            const SizedBox(height: 12),
+            const Text('It must match what *#06# shows on this phone.',
+                style: TextStyle(fontSize: 12.5)),
+          ],
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Edit'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _saveImei() async {
+    // Bug 6: everything entered goes through the single normalizer. Nothing is
+    // saved, no token is registered and no backend call is made unless IMEI 1
+    // (and IMEI 2) are valid 15-digit, Luhn-correct IMEIs.
+    final raw1 = _imei1Controller.text;
+    final raw2 = _imei2Controller.text;
+    final pair1 = parseImeiPair(raw1); // "IMEI1:… IMEI2:…" pasted into field 1
+    final imei1 = pair1.imei1 ?? normalizeImei(raw1);
+    final imei2 = normalizeImei(raw2) ??
+        (raw2.trim().isEmpty ? pair1.imei2 : null);
+
+    if (imei1 == null) {
+      _showImeiError(_invalidImei1Message);
+      return;
+    }
+    if (imei2 == null) {
+      _showImeiError(_invalidImei2Message);
       return;
     }
 
+    if (!await _confirmImei(imei1, imei2) || !mounted) return;
+    _imei1Controller.text = imei1;
+    _imei2Controller.text = imei2;
+
     try {
-      await ImeiService.saveUserImei(
-        _imei1Controller.text,
-        _imei2Controller.text,
-      );
+      await ImeiService.saveUserImei(imei1, imei2);
 
-      // Show permission screen
-      setState(() {
-        _showImeiInput = false;
-        _showPermissionSetup = true;
-      });
+      if (_setupCompleted) {
+        // Re-entered from the home screen on an enrolled device: go back home,
+        // register the token once with the corrected IMEI, and look it up again.
+        setState(() {
+          _showImeiInput = false;
+          _showPermissionSetup = false;
+          _reenterMode = false;
+          _lookupIssue = null;
+          deviceInfo = null;
+        });
+        await _syncTokenOnce();
+        _loadDeviceInfo();
+      } else {
+        // Show permission screen
+        setState(() {
+          _showImeiInput = false;
+          _reenterMode = false;
+          _showPermissionSetup = true;
+        });
+      }
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('IMEI saved successfully'),
@@ -182,6 +278,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error saving IMEI: $e'),
@@ -189,6 +286,46 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
       );
     }
+  }
+
+  /// The normal FCM token registration (native 'refreshToken'), run once per
+  /// user action — never on a timer.
+  Future<void> _syncTokenOnce() async {
+    try {
+      const platform = MethodChannel('com.renew.jss/admin');
+      await platform.invokeMethod('refreshToken');
+    } catch (e) {
+      print('RunningDPC: Token sync after IMEI change failed: $e');
+    }
+  }
+
+  /// Home-screen "Re-enter IMEI": reopen the IMEI screen pre-filled with the
+  /// saved values (only when they are valid).
+  Future<void> _openReenterImei() async {
+    final saved = await ImeiService.getSavedImei();
+    if (!mounted) return;
+    setState(() {
+      _reenterMode = true;
+      _showImeiInput = true;
+      _showPermissionSetup = false;
+      _imei1Controller.text = normalizeImei(saved?['imei1']) ?? '';
+      _imei2Controller.text = normalizeImei(saved?['imei2']) ?? '';
+    });
+  }
+
+  void _cancelReenterImei() {
+    setState(() {
+      _reenterMode = false;
+      _showImeiInput = false;
+    });
+    _loadDeviceInfo();
+  }
+
+  /// Home-screen "Sync"/"Retry": one token registration + one lookup.
+  Future<void> _syncAndRetryLookup() async {
+    setState(() => _lookupIssue = null);
+    await _syncTokenOnce();
+    _loadDeviceInfo();
   }
 
   Future<void> _onAllPermissionsGranted() async {
@@ -328,6 +465,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           setState(() {
             deviceInfo = loaded;
             isLoadingDeviceInfo = false;
+            _lookupIssue = null;
           });
         }
         // 🚀 SYNC: Save retailer phone to native authorized store for offline locking.
@@ -340,9 +478,23 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       } else {
         // Still nothing after retries — keep a low-frequency background retry so the
         // screen self-heals without a manual app restart (resume also re-fetches).
+        // Bug 6: instead of an endless "Loading...", say why and offer actions.
+        final issue = PolicyApiService.lastDeviceInfoNotFound
+            ? ImeiLookupIssue.notFound
+            : ImeiLookupIssue.unreachable;
+        if (issue == ImeiLookupIssue.notFound &&
+            !_autoReenterShown &&
+            await ImeiService.isSavedImei1Unrecoverable()) {
+          // Stored IMEI is not a valid IMEI and the server doesn't know it:
+          // go straight to the re-enter screen (once per session).
+          _autoReenterShown = true;
+          await _openReenterImei();
+          return;
+        }
         if (mounted) {
           setState(() {
             isLoadingDeviceInfo = false;
+            _lookupIssue = issue;
           });
         }
         _scheduleDeviceInfoRetry();
@@ -352,6 +504,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           isLoadingDeviceInfo = false;
+          _lookupIssue = ImeiLookupIssue.unreachable;
         });
       }
       _scheduleDeviceInfoRetry();
@@ -415,10 +568,27 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       return Scaffold(
         backgroundColor: const Color(0xFFF8F9FA),
         body: SafeArea(
-          child: ImeiInputScreen(
-            imei1Controller: _imei1Controller,
-            imei2Controller: _imei2Controller,
-            onSave: _saveImei,
+          child: Stack(
+            children: [
+              ImeiInputScreen(
+                imei1Controller: _imei1Controller,
+                imei2Controller: _imei2Controller,
+                onSave: _saveImei,
+              ),
+              if (_reenterMode)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: TextButton(
+                    onPressed: _cancelReenterImei,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+            ],
           ),
         ),
       );
@@ -433,6 +603,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return MainScreen(
       deviceInfo: deviceInfo,
       onRemoveRestrictions: _removeAllRestrictions,
+      lookupIssue: _lookupIssue,
+      onReenterImei: _openReenterImei,
+      onSyncRetry: _syncAndRetryLookup,
     );
   }
 

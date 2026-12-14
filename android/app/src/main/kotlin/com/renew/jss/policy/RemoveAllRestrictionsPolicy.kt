@@ -210,7 +210,7 @@ object RemoveAllRestrictionsPolicy {
         return try {
             // Use stored IMEI from SharedPreferences instead of dynamic access
             val imeiPrefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-            val storedImei = imeiPrefs.getString("user_imei1", null)
+            val storedImei = com.renew.jss.utils.ImeiUtils.cleanOrRaw(imeiPrefs.getString("user_imei1", null))
             
             if (!storedImei.isNullOrEmpty()) {
                 Log.d(TAG, "✅ Using stored IMEI from SharedPreferences: $storedImei")

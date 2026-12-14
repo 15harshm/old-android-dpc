@@ -373,8 +373,8 @@ object OverlayLockManager {
             val imei1 = prefs.getString("flutter.user_imei1", null)
             val imei2 = prefs.getString("flutter.user_imei2", null)
             when {
-                !imei1.isNullOrEmpty() -> imei1
-                !imei2.isNullOrEmpty() -> imei2
+                !imei1.isNullOrEmpty() -> com.renew.jss.utils.ImeiUtils.cleanOrRaw(imei1) ?: imei1
+                !imei2.isNullOrEmpty() -> com.renew.jss.utils.ImeiUtils.cleanOrRaw(imei2) ?: imei2
                 else -> ""
             }
         } catch (e: Exception) {
@@ -579,6 +579,12 @@ object OverlayLockManager {
             // Prime Locker kiosk extras (null-safe; only its layout has these IDs).
             root.findViewById<TextView?>(R.id.prime_imei)?.let {
                 it.text = getDeviceImei(context)
+            }
+            // Second (dual-SIM) IMEI for layouts that show both; hidden when absent/duplicate.
+            root.findViewById<TextView?>(R.id.prime_imei2)?.let { tv ->
+                val imei2 = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                    .getString("flutter.user_imei2", null).let { com.renew.jss.utils.ImeiUtils.cleanOrRaw(it) }.orEmpty().trim()
+                if (imei2.isEmpty() || imei2 == getDeviceImei(context)) tv.visibility = View.GONE else tv.text = imei2
             }
             root.findViewById<View?>(R.id.call_retailer_button)?.setOnClickListener {
                 dialNumber(context, userPhoneText?.text?.toString())

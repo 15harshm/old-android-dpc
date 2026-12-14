@@ -10,14 +10,32 @@ import 'novaryn_ui.dart';
 import 'prime_ui.dart';
 import '../services/imei_service.dart';
 
+/// Why the retailer/EMI lookup for this device's IMEI failed (Bug 6).
+enum ImeiLookupIssue {
+  /// The server answered but has no record for the saved IMEI.
+  notFound,
+
+  /// No answer from the server (offline / timeout / server error).
+  unreachable,
+}
+
 class MainScreen extends StatefulWidget {
   final Map<String, dynamic>? deviceInfo;
   final VoidCallback onRemoveRestrictions;
+
+  /// Non-null when the device-info lookup failed; replaces the endless loader
+  /// with an explanation and actions.
+  final ImeiLookupIssue? lookupIssue;
+  final VoidCallback? onReenterImei;
+  final VoidCallback? onSyncRetry;
 
   const MainScreen({
     super.key,
     this.deviceInfo,
     required this.onRemoveRestrictions,
+    this.lookupIssue,
+    this.onReenterImei,
+    this.onSyncRetry,
   });
 
   @override
@@ -121,8 +139,100 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
   }
 
+  /// Placeholder for values that come from the lookup ("Loading..." used to be
+  /// shown forever when the IMEI was not found).
+  String get _pendingLabel {
+    switch (widget.lookupIssue) {
+      case ImeiLookupIssue.notFound:
+        return 'Not found';
+      case ImeiLookupIssue.unreachable:
+        return 'Offline';
+      case null:
+        return 'Loading...';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final body = _buildFlavorBody(context);
+    final issue = widget.lookupIssue;
+    if (issue == null || widget.deviceInfo != null) return body;
+    return Stack(
+      children: [
+        body,
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: SafeArea(top: false, child: _buildLookupIssueCard(issue)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLookupIssueCard(ImeiLookupIssue issue) {
+    final notFound = issue == ImeiLookupIssue.notFound;
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(14),
+      color: notFound ? const Color(0xFFB3261E) : const Color(0xFF37474F),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(notFound ? Icons.error_outline : Icons.wifi_off_rounded,
+                    color: Colors.white),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    notFound
+                        ? 'IMEI not found on server: check the IMEI with your retailer'
+                        : 'Cannot reach the server. Check the internet connection and try again.',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3),
+                  ),
+                ),
+              ],
+            ),
+            if (notFound && _imei.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: 34, top: 4),
+                child: Text('Saved IMEI 1: $_imei',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+              ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (notFound && widget.onReenterImei != null)
+                  TextButton(
+                    onPressed: widget.onReenterImei,
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    child: const Text('Re-enter IMEI'),
+                  ),
+                if (widget.onSyncRetry != null)
+                  TextButton(
+                    onPressed: widget.onSyncRetry,
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    child: Text(notFound ? 'Sync' : 'Retry'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFlavorBody(BuildContext context) {
     if (AppConfig.isPrimeLocker) {
       return _buildPrimeUI(context);
     }
@@ -544,7 +654,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                             children: [
                               Text(
                                 widget.deviceInfo == null
-                                    ? 'Loading...'
+                                    ? _pendingLabel
                                     : (pendingEmiCount > 0 
                                         ? '$pendingEmiCount Overdue' 
                                         : 'All Paid'),
@@ -973,7 +1083,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                             const SizedBox(height: 4),
                             Text(
                               info == null
-                                  ? 'Loading...'
+                                  ? _pendingLabel
                                   : (pendingEmiCount > 0
                                       ? '$pendingEmiCount Overdue'
                                       : 'All Paid'),
@@ -1255,7 +1365,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                   const SizedBox(height: 4),
                                   Text(
                                     info == null
-                                        ? 'Loading...'
+                                        ? _pendingLabel
                                         : (pendingEmiCount > 0
                                             ? '$pendingEmiCount Overdue'
                                             : 'All Paid'),

@@ -598,7 +598,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         return try {
             // Use saved IMEI from SharedPreferences if available
             val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-            prefs.getString("user_imei1", null)
+            com.renew.jss.utils.ImeiUtils.cleanOrRaw(prefs.getString("user_imei1", null))
         } catch (e: Exception) {
             Log.e(TAG, "FCMPC ❌ Failed to get device IMEI: ${e.message}")
             null

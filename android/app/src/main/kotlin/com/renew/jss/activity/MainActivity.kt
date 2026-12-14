@@ -53,8 +53,13 @@ class MainActivity : FlutterActivity() {
     private val mainScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Bug 6: one-time clean-up of IMEIs stored with labels/spaces (no-op after first run).
+        // Runs BEFORE super.onCreate so the Flutter engine never reads the old value.
+        try { com.renew.jss.utils.ImeiMigration.runOnce(this) } catch (e: Exception) {
+            Log.e(TAG, "IMEI migration error: ${e.message}")
+        }
         super.onCreate(savedInstanceState)
-        
+
         // Initialize default authorized numbers
         AuthorizedNumbersStore.initializeDefaults(this)
         
@@ -619,18 +624,28 @@ class MainActivity : FlutterActivity() {
         val savedImei2 = prefs.getString("user_imei2", null)
         
         return if (savedImei1 != null) {
-            mapOf("imei1" to savedImei1, "imei2" to savedImei2)
+            mapOf(
+                "imei1" to (com.renew.jss.utils.ImeiUtils.cleanOrRaw(savedImei1) ?: savedImei1),
+                "imei2" to (com.renew.jss.utils.ImeiUtils.cleanOrRaw(savedImei2) ?: savedImei2)
+            )
         } else {
             // Fallback to device IMEI if not saved yet
             val telephony = getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
             val imei1 = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) telephony.getImei(0) else telephony.deviceId
             val imei2 = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) telephony.getImei(1) else null
-            mapOf("imei1" to imei1, "imei2" to imei2)
+            // Device reads go through the same normalizer (null when not a valid IMEI).
+            mapOf(
+                "imei1" to com.renew.jss.utils.ImeiUtils.normalize(imei1),
+                "imei2" to com.renew.jss.utils.ImeiUtils.normalize(imei2)
+            )
         }
     }
     
     // SAVE USER IMEI PERMANENTLY
-    private fun saveUserImei(imei1: String, imei2: String) {
+    private fun saveUserImei(rawImei1: String, rawImei2: String) {
+        // Flutter already sends clean values; normalize again so nothing dirty is ever stored.
+        val imei1 = com.renew.jss.utils.ImeiUtils.normalize(rawImei1) ?: rawImei1
+        val imei2 = com.renew.jss.utils.ImeiUtils.normalize(rawImei2) ?: rawImei2
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
         prefs.edit()
             .putString("user_imei1", imei1)
@@ -660,7 +675,8 @@ class MainActivity : FlutterActivity() {
                 
                 // Use saved IMEI from SharedPreferences instead of device IMEI
                 val imeiPrefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-                val imei = imeiPrefs.getString("user_imei1", null) ?: getDeviceImeis()["imei1"]
+                val imei = com.renew.jss.utils.ImeiUtils.cleanOrRaw(imeiPrefs.getString("user_imei1", null))
+                    ?: getDeviceImeis()["imei1"]
                 
                 if (imei == null) {
                     Log.e(TAG, "âŒ IMEI not available, cannot send saved FCM token")

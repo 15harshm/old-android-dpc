@@ -28,7 +28,18 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         Log.d(TAG, "🚀 Boot receiver triggered: ${intent.action}")
-        
+
+        // Bug 6: one-time IMEI clean-up after an app update / on boot. Runs once ever
+        // (persisted flag) — later broadcasts return immediately. LOCKED_BOOT_COMPLETED is
+        // skipped: credential-encrypted prefs are not readable before first unlock.
+        if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            try {
+                com.renew.jss.utils.ImeiMigration.runOnce(context)
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ IMEI migration error: ${e.message}")
+            }
+        }
+
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_LOCKED_BOOT_COMPLETED,

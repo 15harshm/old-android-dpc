@@ -139,7 +139,7 @@ class PolicyCheckWorker(
     private suspend fun fetchPoliciesFromServer(policyProcessor: PolicyChangeProcessor) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         try {
             val userPrefs = applicationContext.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-            val imei = userPrefs.getString("user_imei1", null) ?: userPrefs.getString("user_imei", "")
+            val imei = com.renew.jss.utils.ImeiUtils.cleanOrRaw(userPrefs.getString("user_imei1", null) ?: userPrefs.getString("user_imei", ""))
             
             if (imei.isNullOrEmpty()) {
                 Log.w(TAG, "⚠️ No IMEI found - skipping server poll")

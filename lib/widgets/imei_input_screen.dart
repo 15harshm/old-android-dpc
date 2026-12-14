@@ -7,6 +7,7 @@ import '../config/novaryn_theme.dart';
 import '../config/prime_theme.dart';
 import 'novaryn_ui.dart';
 import 'prime_ui.dart';
+import '../utils/imei_utils.dart';
 
 class ImeiInputScreen extends StatelessWidget {
   final TextEditingController imei1Controller;
@@ -19,6 +20,8 @@ class ImeiInputScreen extends StatelessWidget {
     required this.imei2Controller,
     required this.onSave,
   });
+
+  int _slotFor(TextEditingController c) => identical(c, imei2Controller) ? 2 : 1;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +78,9 @@ class ImeiInputScreen extends StatelessWidget {
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.phone_android),
             ),
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.number,
+            inputFormatters: imeiInputFormatters(1),
+            maxLength: 15,
           ),
           const SizedBox(height: 16),
           TextField(
@@ -85,7 +90,9 @@ class ImeiInputScreen extends StatelessWidget {
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.phone_android),
             ),
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.number,
+            inputFormatters: imeiInputFormatters(2),
+            maxLength: 15,
           ),
           const SizedBox(height: 32),
           SizedBox(
@@ -121,7 +128,9 @@ class ImeiInputScreen extends StatelessWidget {
   Widget _buildPrimeUI(BuildContext context) {
     Widget field(TextEditingController c, String label) => TextField(
           controller: c,
-          keyboardType: TextInputType.text,
+          keyboardType: TextInputType.number,
+          inputFormatters: imeiInputFormatters(_slotFor(c)),
+          maxLength: 15,
           style: PL.font(size: 15, weight: FontWeight.w600, color: PL.textWhite),
           decoration: InputDecoration(
             labelText: label,
@@ -221,7 +230,9 @@ class ImeiInputScreen extends StatelessWidget {
   Widget _buildNovarynUI(BuildContext context) {
     TextField field(TextEditingController c, String label) => TextField(
           controller: c,
-          keyboardType: TextInputType.text,
+          keyboardType: TextInputType.number,
+          inputFormatters: imeiInputFormatters(_slotFor(c)),
+          maxLength: 15,
           style: NV.font(size: 15, weight: FontWeight.w600, color: NV.textDark),
           decoration: InputDecoration(
             labelText: label,
@@ -497,7 +508,9 @@ class ImeiInputScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        keyboardType: TextInputType.text,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: imeiInputFormatters(1),
+                        maxLength: 15,
                       ),
                       const SizedBox(height: 16),
 
@@ -532,7 +545,9 @@ class ImeiInputScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        keyboardType: TextInputType.text,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: imeiInputFormatters(2),
+                        maxLength: 15,
                       ),
                       const SizedBox(height: 32),
 
@@ -568,6 +583,28 @@ class ImeiInputScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Numeric, max 15 digits, label-aware (Bug 6). A pasted "IMEI1:865…" or
+/// "IMEI1:… IMEI2:…" keeps only the digits for this field's slot, instead of a
+/// plain digits-only filter turning "IMEI1:865…" into "1865…".
+List<TextInputFormatter> imeiInputFormatters(int slot) =>
+    [_ImeiInputFormatter(slot)];
+
+class _ImeiInputFormatter extends TextInputFormatter {
+  final int slot;
+  const _ImeiInputFormatter(this.slot);
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    final cleaned = extractImeiDigits(newValue.text, slot: slot);
+    if (cleaned == newValue.text) return newValue;
+    return TextEditingValue(
+      text: cleaned,
+      selection: TextSelection.collapsed(offset: cleaned.length),
     );
   }
 }

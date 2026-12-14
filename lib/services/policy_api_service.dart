@@ -267,9 +267,16 @@ class PolicyApiService {
     }
   }
 
+  /// Set by [fetchDeviceInfo]: true when the server ANSWERED but returned no
+  /// record for the IMEI (status != true), false on success or on a network /
+  /// transport error. Lets the home screen tell "IMEI not found on server" apart
+  /// from "no connection" (Bug 6).
+  static bool lastDeviceInfoNotFound = false;
+
   // Fetch device info for EMI details
   static Future<DeviceInfoResponse?> fetchDeviceInfo(String imei) async {
     _ensureInitialized();
+    lastDeviceInfoNotFound = false;
 
     try {
       if (kDebugMode) {
@@ -295,6 +302,7 @@ class PolicyApiService {
           }
           return deviceInfo;
         } else {
+          lastDeviceInfoNotFound = true;
           if (kDebugMode) {
             print('API returned status: ${responseData['status']}');
           }

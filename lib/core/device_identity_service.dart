@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../features/dpc/dpc_api.dart';
+import '../utils/imei_utils.dart';
 
 /// Device Identity Service - Enterprise-Safe IMEI Management
 /// 
@@ -24,7 +25,7 @@ class DeviceIdentityService {
       final storedImei = prefs.getString(_storageKey);
       
       if (storedImei != null && storedImei.isNotEmpty) {
-        _cachedImei = storedImei;
+        _cachedImei = cleanOrRaw(storedImei) ?? storedImei;
         if (kDebugMode) {
           print('📱 DeviceIdentity: Using stored IMEI: $storedImei');
         }
@@ -98,7 +99,7 @@ class DeviceIdentityService {
         return;
       }
       
-      final imei = imeis['imei1'];
+      final imei = normalizeImei(imeis['imei1']);
       
       if (imei == null || imei.isEmpty) {
         if (kDebugMode) {
@@ -109,7 +110,7 @@ class DeviceIdentityService {
       }
       
       // Validate IMEI format (basic check)
-      if (!_isValidImei(imei)) {
+      if (!isValidImei(imei)) {
         if (kDebugMode) {
           print('❌ DeviceIdentity: Invalid IMEI format: $imei');
         }
@@ -133,14 +134,6 @@ class DeviceIdentityService {
       }
       // Do NOT crash app - continue without IMEI
     }
-  }
-
-  /// Basic IMEI validation (15 digits, numeric only)
-  static bool _isValidImei(String imei) {
-    if (imei.isEmpty) return false;
-    if (imei.length != 15) return false;
-    if (!imei.contains(RegExp(r'^[0-9]+$'))) return false;
-    return true;
   }
 
   /// Debug method to show current IMEI status

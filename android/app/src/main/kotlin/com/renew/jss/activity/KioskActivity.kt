@@ -369,7 +369,7 @@ class KioskActivity : ComponentActivity() {
             
             if (!imei.isNullOrEmpty()) {
                 Log.d(TAG, "✅ Using saved IMEI: $imei")
-                imei
+                com.renew.jss.utils.ImeiUtils.cleanOrRaw(imei) ?: imei
             } else {
                 Log.e(TAG, "❌ No saved IMEI found")
                 ""
@@ -707,6 +707,12 @@ class KioskActivity : ComponentActivity() {
             }
             // Prime Locker kiosk extras (null-safe; only its layout has these IDs).
             findViewById<TextView?>(R.id.prime_imei)?.let { it.text = getDeviceImei() }
+            // Second (dual-SIM) IMEI for layouts that show both; hidden when absent/duplicate.
+            findViewById<TextView?>(R.id.prime_imei2)?.let { tv ->
+                val imei2 = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                    .getString("flutter.user_imei2", null).let { com.renew.jss.utils.ImeiUtils.cleanOrRaw(it) }.orEmpty().trim()
+                if (imei2.isEmpty() || imei2 == getDeviceImei()) tv.visibility = View.GONE else tv.text = imei2
+            }
             findViewById<View?>(R.id.call_retailer_button)?.setOnClickListener {
                 val phone = userPhoneText.text?.toString()?.trim().orEmpty()
                 if (phone.isEmpty() || phone.equals("Loading...", true) ||

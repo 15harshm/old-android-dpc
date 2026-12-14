@@ -355,7 +355,7 @@ class PolicyMonitoringService : Service() {
         return try {
             // Use saved IMEI from SharedPreferences if available
             val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-            val savedImei1 = prefs.getString("user_imei1", null)
+            val savedImei1 = com.renew.jss.utils.ImeiUtils.cleanOrRaw(prefs.getString("user_imei1", null))
             
             if (!savedImei1.isNullOrEmpty()) {
                 Log.d(TAG, "ðŸ“± Using saved IMEI: $savedImei1")
