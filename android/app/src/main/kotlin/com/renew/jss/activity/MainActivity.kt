@@ -51,6 +51,8 @@ class MainActivity : FlutterActivity() {
     }
     private val client = OkHttpClient()
     private val mainScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    // IMEI screen auto-fill helpers (dialer *#06#, screenshot OCR, About phone).
+    private var imeiHelper: com.renew.jss.imeihelper.ImeiHelperChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Bug 6: one-time clean-up of IMEIs stored with labels/spaces (no-op after first run).
@@ -208,6 +210,12 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Only flavors built with the OCR module (imeiOcrFlavors) register it.
+        if (com.renew.jss.imeihelper.ImeiOcr.AVAILABLE) {
+            imeiHelper = com.renew.jss.imeihelper.ImeiHelperChannel(
+                this, flutterEngine.dartExecutor.binaryMessenger
+            )
+        }
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -601,6 +609,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (imeiHelper?.onActivityResult(requestCode, resultCode, data) == true) return
         // Handle permission results from device admin request
         when (requestCode) {
             100 -> {

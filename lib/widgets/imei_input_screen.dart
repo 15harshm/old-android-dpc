@@ -8,6 +8,7 @@ import '../config/prime_theme.dart';
 import 'novaryn_ui.dart';
 import 'prime_ui.dart';
 import '../utils/imei_utils.dart';
+import 'imei_autofill_panel.dart';
 
 class ImeiInputScreen extends StatelessWidget {
   final TextEditingController imei1Controller;
@@ -23,6 +24,16 @@ class ImeiInputScreen extends StatelessWidget {
 
   int _slotFor(TextEditingController c) => identical(c, imei2Controller) ? 2 : 1;
 
+  /// Auto-fill helpers; renders nothing on builds without the OCR module.
+  Widget _autoFill(Color accent, {bool dark = false}) => !AppConfig.imeiAutoFill
+      ? const SizedBox.shrink()
+      : ImeiAutoFillPanel(
+          imei1Controller: imei1Controller,
+          imei2Controller: imei2Controller,
+          accent: accent,
+          dark: dark,
+        );
+
   @override
   Widget build(BuildContext context) {
     if (AppConfig.isPrimeLocker) {
@@ -35,10 +46,13 @@ class ImeiInputScreen extends StatelessWidget {
       return _buildFastEmiUI(context);
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
+    // Auto-fill pilot: scrollable so the panel + keyboard never overflow small
+    // screens (Center keeps the vertically-centered look when it fits). Every
+    // other flavor keeps the original fixed layout.
+    final content = Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize:
+            AppConfig.imeiAutoFill ? MainAxisSize.min : MainAxisSize.max,
         children: [
           Icon(
             Icons.phone_android,
@@ -71,6 +85,7 @@ class ImeiInputScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          _autoFill(const Color(0xFF2E3192)),
           TextField(
             controller: imei1Controller,
             decoration: const InputDecoration(
@@ -118,6 +133,14 @@ class ImeiInputScreen extends StatelessWidget {
             ),
           ),
         ],
+      );
+    if (!AppConfig.imeiAutoFill) {
+      return Padding(padding: const EdgeInsets.all(32.0), child: content);
+    }
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32.0),
+        child: content,
       ),
     );
   }
@@ -186,6 +209,7 @@ class ImeiInputScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 20),
+                      _autoFill(PL.gold, dark: true),
                       field(imei1Controller, 'IMEI 1'),
                       const SizedBox(height: 14),
                       field(imei2Controller, 'IMEI 2'),
@@ -319,6 +343,7 @@ class ImeiInputScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 22),
+                        _autoFill(NV.blue),
                         field(imei1Controller, 'IMEI 1'),
                         const SizedBox(height: 14),
                         field(imei2Controller, 'IMEI 2'),
@@ -476,7 +501,8 @@ class ImeiInputScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      
+                      _autoFill(FastEmiTheme.cobalt),
+
                       // IMEI 1 Field
                       TextField(
                         controller: imei1Controller,

@@ -116,3 +116,102 @@ Map<int, String>? _labeledSegments(String raw) {
   }
   return result;
 }
+
+// ── Free-text IMEI finder (screenshot OCR / clipboard auto-fill) ────────────
+// Dart-only UI helper: it only proposes values for the input fields. Whatever
+// it finds still goes through normalizeImei + the "Confirm IMEI" step on Save.
+
+// Digits with at most one space/tab/dash between them (OCR and Settings often
+// group an IMEI as "35 693803 564380 9"). Newlines and other text end a run.
+final RegExp _looseDigitRun = RegExp(r'\d(?:[ \t\-]?\d)*');
+final RegExp _runSeparator = RegExp(r'[ \t\-]');
+final RegExp _imeiWord = RegExp(r'imei', caseSensitive: false);
+// "IMEI1", "IMEI 2:", "IMEI (SIM 2)", "IMEI slot 1" — the slot digit is not part
+// of a longer number.
+final RegExp _slotLabel = RegExp(
+    r'imei[^0-9a-z]{0,3}(?:(?:sim|slot|card)[^0-9a-z]{0,3})?([12])(?![0-9])',
+    caseSensitive: false);
+
+/// Every valid IMEI (15 digits + Luhn) found in [text], distinct, ordered so
+/// that index 0 is IMEI 1 and index 1 is IMEI 2.
+///
+/// Numbers that are not IMEIs (16-digit IMEI SV, serial, EID, MEID, dates) are
+/// dropped by the length/Luhn check. A number is assigned to a slot by its label
+/// only when exactly one "IMEI…" label sits between it and the previous number;
+/// otherwise (no label, or OCR put all labels before all numbers) screen order
+/// decides, which on every *#06# / Settings screen is IMEI 1 first.
+List<String> findImeisInText(String? text) {
+  if (text == null || text.isEmpty) return const [];
+
+  final candidates = <({String imei, int? slot})>[];
+  var prevEnd = 0;
+  for (final m in _looseDigitRun.allMatches(text)) {
+    final found = _imeisInRun(m.group(0)!);
+    if (found.isEmpty) continue;
+
+    int? slot;
+    final between = text.substring(prevEnd, m.start);
+    if (_imeiWord.allMatches(between).length == 1) {
+      final label = _slotLabel.allMatches(between).toList();
+      if (label.length == 1) slot = int.parse(label.single.group(1)!);
+    }
+    for (var i = 0; i < found.length; i++) {
+      // Only the first IMEI of a run can own the label in front of it.
+      candidates.add((imei: found[i], slot: i == 0 ? slot : null));
+    }
+    prevEnd = m.end;
+  }
+
+  final bySlot = <int, String>{};
+  final unlabeled = <String>[];
+  final seen = <String>{};
+  for (final c in candidates) {
+    if (!seen.add(c.imei)) continue;
+    if (c.slot != null && !bySlot.containsKey(c.slot)) {
+      bySlot[c.slot!] = c.imei;
+    } else {
+      unlabeled.add(c.imei);
+    }
+  }
+  final result = <String>[];
+  for (final slot in [1, 2]) {
+    final v = bySlot[slot] ?? (unlabeled.isNotEmpty ? unlabeled.removeAt(0) : null);
+    if (v != null) result.add(v);
+  }
+  result.addAll(unlabeled);
+  return result;
+}
+
+/// Valid IMEIs inside one loose digit run. Groups (split at the separators) are
+/// joined left to right until exactly 15 digits pass Luhn; a single unbroken
+/// group of 30 digits (two IMEIs with no gap) is split in 15s.
+List<String> _imeisInRun(String run) {
+  final groups = run.split(_runSeparator);
+  final out = <String>[];
+  var i = 0;
+  while (i < groups.length) {
+    var acc = '';
+    var j = i;
+    var matched = false;
+    while (j < groups.length && acc.length < 15) {
+      acc += groups[j];
+      j++;
+      if (acc.length == 15 && isValidImei(acc)) {
+        out.add(acc);
+        i = j;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+    final g = groups[i];
+    if (g.length > 15 && g.length % 15 == 0) {
+      for (var k = 0; k < g.length; k += 15) {
+        final chunk = g.substring(k, k + 15);
+        if (isValidImei(chunk)) out.add(chunk);
+      }
+    }
+    i++;
+  }
+  return out;
+}

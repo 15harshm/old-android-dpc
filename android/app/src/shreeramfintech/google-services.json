@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "787903324432",
+    "project_id": "shreeramfintech-emi",
+    "storage_bucket": "shreeramfintech-emi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:787903324432:android:e27306d1423e206ccbc595",
+        "android_client_info": {
+          "package_name": "com.renew.jss"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDS1hmpCvZF1Zy1YJhuEyvxhr3E5yYE2hE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

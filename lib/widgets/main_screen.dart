@@ -1415,6 +1415,12 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                 if (info != null) ...[
                                   NvInfoLine('Customer',
                                       info['customerName'] ?? '—'),
+                                  if (AppConfig.showsLoanCardNo &&
+                                      (info['loanCardNo'] ?? '')
+                                          .toString()
+                                          .isNotEmpty)
+                                    NvInfoLine('Loan Card No',
+                                        info['loanCardNo'].toString()),
                                   NvInfoLine(
                                       'Device', info['deviceModel'] ?? '—'),
                                   NvInfoLine('Retailer',

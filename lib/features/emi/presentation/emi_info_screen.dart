@@ -1336,6 +1336,8 @@ class _EmiInfoScreenState extends State<EmiInfoScreen> with TickerProviderStateM
                   child: Column(
                     children: [
                       NvInfoLine('Customer Name', c.customerName),
+                      if (AppConfig.showsLoanCardNo && c.loanCardNo.isNotEmpty)
+                        NvInfoLine('Loan Card No', c.loanCardNo),
                       NvInfoLine('Phone Number', c.phoneNumber),
                       NvInfoLine('Address', u.address),
                       NvInfoLine('Retailer Name', u.userName, last: true),

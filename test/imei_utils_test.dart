@@ -108,4 +108,56 @@ void main() {
       expect(isValidImei(null), isFalse);
     });
   });
+
+  group('findImeisInText (screenshot OCR / clipboard)', () {
+    const a = '865076082831375';
+    const b = '865076082831367';
+
+    test('typical *#06# OCR text with labels on their own lines', () {
+      expect(findImeisInText('IMEI1\n$a\nIMEI2\n$b\nSN\nR58N12ABCDE'), [a, b]);
+    });
+
+    test('labels in reverse screen order still map to the right slot', () {
+      expect(findImeisInText('IMEI 2: $b\nIMEI 1: $a'), [a, b]);
+    });
+
+    test('OCR put all labels first: falls back to screen order', () {
+      expect(findImeisInText('IMEI1\nIMEI2\n$a\n$b'), [a, b]);
+    });
+
+    test('IMEI (SIM 2) style labels', () {
+      expect(findImeisInText('IMEI (SIM 2)\n$b\nIMEI (SIM 1)\n$a'), [a, b]);
+    });
+
+    test('grouped digits and dashes are joined', () {
+      expect(findImeisInText('IMEI: 86 507608 283137 5'), [a]);
+      expect(findImeisInText('86-507608-283137-5'), [a]);
+    });
+
+    test('two IMEIs on one line with a single space', () {
+      expect(findImeisInText('$a $b'), [a, b]);
+    });
+
+    test('drops IMEI SV, serial, MEID, EID and invalid Luhn', () {
+      expect(
+          findImeisInText('IMEI SV 01\nMEID 35507608283137\n'
+              'EID 89049032004008882600012345678901\n865076082831376\n'
+              '${a}01'),
+          isEmpty);
+    });
+
+    test('IMEI with a /SV suffix', () {
+      expect(findImeisInText('IMEI1 $a/01'), [a]);
+    });
+
+    test('duplicates are removed', () {
+      expect(findImeisInText('$a\n$a\n$b'), [a, b]);
+    });
+
+    test('copied single value from Settings', () {
+      expect(findImeisInText(a), [a]);
+      expect(findImeisInText(null), isEmpty);
+      expect(findImeisInText('hello'), isEmpty);
+    });
+  });
 }

@@ -103,6 +103,8 @@ class CustomerInfo {
   final int getLocation;
   final int active;
   final String createdAt;
+  /// Loan card number (shreeramfintech backend); '' when not sent.
+  final String loanCardNo;
 
   CustomerInfo({
     required this.id,
@@ -135,6 +137,7 @@ class CustomerInfo {
     required this.getLocation,
     required this.active,
     required this.createdAt,
+    this.loanCardNo = '',
   });
 
   factory CustomerInfo.fromJson(Map<String, dynamic> json) {
@@ -169,6 +172,7 @@ class CustomerInfo {
       getLocation: json['get_location'] ?? 0,
       active: json['active'] ?? 0,
       createdAt: json['created_at'] ?? '',
+      loanCardNo: json['loan_card_no']?.toString().trim() ?? '',
     );
   }
 
@@ -204,6 +208,7 @@ class CustomerInfo {
       'get_location': getLocation,
       'active': active,
       'created_at': createdAt,
+      'loan_card_no': loanCardNo,
     };
   }
 }

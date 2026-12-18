@@ -94,11 +94,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           deviceImeis == null ||
           deviceImeis!['imei1'] == null ||
           deviceImeis!['imei2'] == null) {
+        // This also runs on every resume during setup. If the IMEI screen is
+        // already open, keep what was typed / auto-filled (the user may have just
+        // come back from the *#06# dialer or About phone) unless the device
+        // itself gave us a valid IMEI.
+        final device1 = normalizeImei(deviceImeis?['imei1']);
+        final device2 = normalizeImei(deviceImeis?['imei2']);
+        final keepTyped = AppConfig.imeiAutoFill && _showImeiInput;
         setState(() {
           _showImeiInput = true;
           _showPermissionSetup = false;
-          _imei1Controller.text = normalizeImei(deviceImeis?['imei1']) ?? '';
-          _imei2Controller.text = normalizeImei(deviceImeis?['imei2']) ?? '';
+          if (device1 != null || !keepTyped) _imei1Controller.text = device1 ?? '';
+          if (device2 != null || !keepTyped) _imei2Controller.text = device2 ?? '';
         });
         print('RunningDPC: IMEI not saved - showing IMEI screen');
         return; // STOP HERE - don't proceed further
@@ -118,11 +125,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         // Bug 6: saved IMEI can't be cleaned into a valid 15-digit IMEI (wrong
         // length / typo). Ask for it again before enrollment continues.
         print('RunningDPC: Saved IMEI invalid - showing IMEI screen');
+        // resume: don't wipe what was entered (auto-fill pilot only)
+        final keepTyped = AppConfig.imeiAutoFill && _showImeiInput;
         setState(() {
           _showImeiInput = true;
           _showPermissionSetup = false;
-          _imei1Controller.text = '';
-          _imei2Controller.text = normalizeImei(deviceImeis['imei2']) ?? '';
+          if (!keepTyped) {
+            _imei1Controller.text = '';
+            _imei2Controller.text = normalizeImei(deviceImeis['imei2']) ?? '';
+          }
         });
         return;
       }
@@ -448,6 +459,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             'retailerName': info.user.userName,
             'retailerPhone': info.user.phone,
             'deviceModel': '${info.customer.brand} ${info.customer.model}',
+            'loanCardNo': info.customer.loanCardNo,
             'totalEmi': info.emiSummary.totalEmi.toString(),
             'pendingEmi': int.tryParse(info.emiSummary.pendingEmi) ?? 0,
           };

@@ -28,6 +28,8 @@ _NvBrand _nvBrand() {
       return const _NvBrand('EMI Safe', 'Super Key Pro', 'MOBILE  •  LOCKER');
     case 'ndnlocker':
       return const _NvBrand('NDN', 'Locker', 'EMI  LOCKER  APP');
+    case 'shreeramfintech':
+      return const _NvBrand('Shreeram', 'Fintech', 'DEVICE  SECURITY  •  EMI');
     default:
       return const _NvBrand('Novaryn', 'Lock', 'LOCK  •  PROTECT  •  CONTROL',
           markAsset: 'assets/novaryn_mark.png');

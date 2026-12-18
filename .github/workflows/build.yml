@@ -108,6 +108,7 @@ jobs:
           - smartlockerbd
           - emisafesuperkey
           - ndnlocker
+          - shreeramfintech
     steps:
       - name: Checkout
         uses: actions/checkout@v4

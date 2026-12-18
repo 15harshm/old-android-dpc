@@ -9,6 +9,12 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// IMEI auto-fill (screenshot OCR) pilot. Only these flavors compile the ML Kit
+// implementation (src/imeiOcr) and get the dependency; all others compile the
+// stub (src/imeiOcrStub), so their APKs stay the same and the IMEI screen shows
+// no auto-fill buttons. To roll out, add flavor ids here.
+val imeiOcrFlavors = setOf("ailocker2")
+
 // Escape a String for embedding inside a Java string literal in a buildConfigField.
 fun bcfString(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -100,6 +106,15 @@ android {
             }
         }
     }
+
+    sourceSets {
+        flavorList.forEach { f ->
+            val id = f["id"] as String
+            getByName(id).java.srcDir(
+                if (id in imeiOcrFlavors) "src/imeiOcr/kotlin" else "src/imeiOcrStub/kotlin"
+            )
+        }
+    }
 }
 
 dependencies {
@@ -119,6 +134,14 @@ dependencies {
     // firebase-messaging was hard-pinned, defeating the BOM.)
     implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
     implementation("com.google.firebase:firebase-messaging")
+
+    // IMEI auto-fill: on-device text recognition via the shared Play services model
+    // (<1 MB in the APK; the bundled com.google.mlkit:text-recognition added ~27 MB).
+    // play-services-base provides ModuleInstall (pre-downloads the model).
+    imeiOcrFlavors.forEach {
+        add("${it}Implementation", "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+        add("${it}Implementation", "com.google.android.gms:play-services-base:18.5.0")
+    }
 }
 
 flutter {

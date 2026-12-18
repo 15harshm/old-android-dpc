@@ -371,4 +371,18 @@ const Map<String, FlavorEntry> kFlavorRegistry = <String, FlavorEntry>{
     paymentEnable: false,
     notifyEnrollUpdate: false,
   ),
+  'shreeramfintech': FlavorEntry(
+    id: 'shreeramfintech',
+    appName: 'Shreeram Fintech',
+    domain: 'shreeramfintech.com',
+    apiBase: 'https://shreeramfintech.com/api2',
+    socketBase: 'https://socket.shreeramfintech.com',
+    appDescription: 'Shreeram Fintech - Required for monitoring app usage and device control',
+    accessibilityDescription: 'Shreeram Fintech - Required for monitoring app usage and device control',
+    currency: '₹',
+    term: 'EMI',
+    usesFastEmiUi: true,
+    paymentEnable: false,
+    notifyEnrollUpdate: false,
+  ),
 };

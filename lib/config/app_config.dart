@@ -32,7 +32,8 @@ class AppConfig {
       currentFlavor == 'intellixsoft' ||
       currentFlavor == 'smartlockerbd' ||
       currentFlavor == 'emisafesuperkey' ||
-      currentFlavor == 'ndnlocker';
+      currentFlavor == 'ndnlocker' ||
+      currentFlavor == 'shreeramfintech';
 
   /// Prime Locker flavor gate. The renewjss client ("Prime Locker Pro") gets a
   /// distinct luxury dark-navy + gold theme and a custom kiosk lock screen
@@ -40,6 +41,15 @@ class AppConfig {
   /// at every UI branch (renewjss also sets usesFastEmiUi) so it intercepts
   /// before the FastEmi path. No other client is affected.
   static bool get isPrimeLocker => currentFlavor == 'renewjss';
+
+  /// Show the customer's loan card number (customer.loan_card_no from
+  /// DeviceInfo.php). Only the shreeramfintech backend sends it.
+  static bool get showsLoanCardNo => currentFlavor == 'shreeramfintech';
+
+  /// IMEI auto-fill pilot (dialer *#06# + screenshot OCR + clipboard) and the
+  /// IMEI-screen tweaks that go with it (keep typed IMEI on resume, scrollable
+  /// default layout). Must match `imeiOcrFlavors` in android/app/build.gradle.kts.
+  static bool get imeiAutoFill => currentFlavor == 'ailocker2';
 
   /// Whether to notify the server of enrollment updates (was the eplocker check).
   static bool get notifyEnrollUpdate => _entry?.notifyEnrollUpdate ?? false;

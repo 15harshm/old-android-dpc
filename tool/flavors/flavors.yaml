@@ -215,3 +215,13 @@ flavors:
     usesFastEmiUi: true
     appDescription: "NDN Locker - Required for monitoring app usage and device control"
     accessibilityDescription: "NDN Locker - Required for monitoring app usage and device control"
+
+  # Shreeram Fintech client (id 'shreeramfintech', domain shreeramfintech.com). Made like
+  # emisafesuperkey: Novaryn theme/kiosk (gated via AppConfig.isNovaryn) with its own brand
+  # + logo. Dedicated Firebase project (shreeramfintech-emi). Server 103.176.85.119 (aaPanel).
+  - id: shreeramfintech
+    appName: "Shreeram Fintech"
+    domain: "shreeramfintech.com"
+    usesFastEmiUi: true
+    appDescription: "Shreeram Fintech - Required for monitoring app usage and device control"
+    accessibilityDescription: "Shreeram Fintech - Required for monitoring app usage and device control"
